@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Semana 21 — Gestão de Configurações e Monitoramento</title>
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+
+  <header class="cabecalho-principal">
+    <div class="container">
+      <span class="etiqueta-disciplina">Programação Back-End • 3º Bimestre • Rafael Vainisckas Lapreza</span>
+      <h1>Semana 21 (S21): Gestão de Configurações e Monitoramento</h1>
+      <p class="subtitulo-cabecalho">
+        Separação entre código e configuração, gestão segura de segredos, monitoramento com logs e rastreamento e orquestração de microsserviços.
+      </p>
+    </div>
+  </header>
+
+  <nav class="nav-bimestres" aria-label="Navegação por Bimestre">
+    <div class="container">
+      <ul>
+        <li><a href="../index.html">1º Bimestre</a></li>
+        <li><a href="../2b/index.html">2º Bimestre</a></li>
+        <li><a href="index.html" class="ativo">3º Bimestre</a></li>
+        <li><a href="../4b/index.html">4º Bimestre</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <main class="container">
+
+    <div class="navegacao-topo-aula">
+      <a href="index.html" class="link-voltar">&larr; Voltar ao sumário do 3º Bimestre</a>
+      <span>Módulo S21 • 3 Aulas</span>
+    </div>
+
+    <aside class="indice-rapido-aulas" aria-label="Índice das aulas da semana">
+      <span>Conteúdo desta página:</span>
+      <ul>
+        <li><a href="#aula-1">Aula 1: Gestão de configurações e segredos – Aula complementar</a></li>
+        <li><a href="#aula-2">Aula 2: Monitoramento e logs – Aula complementar</a></li>
+        <li><a href="#aula-3">Aula 3: Orquestração de microsserviços – Aula complementar</a></li>
+      </ul>
+    </aside>
+
+    <!-- =========================================================
+         AULA 1
+         ========================================================= -->
+    <article id="aula-1" class="bloco-aula">
+      <header class="cabecalho-aula">
+        <span class="numero-aula">Aula 1</span>
+        <h2>Gestão de configurações e segredos – Aula complementar</h2>
+      </header>
+
+      <p>
+        Manter configurações e credenciais separadas do código-fonte (princípio clássico dos <em>Twelve-Factor Apps</em>) permite implantar o mesmo artefato em desenvolvimento, homologação e produção sem alterar código e evita que senhas, chaves de API ou segredos de assinatura fiquem expostos no histórico do controle de versão.
+      </p>
+
+      <h3>Configurações não sensíveis vs. segredos</h3>
+      <ul>
+        <li><strong>Configurações de ambiente:</strong> parâmetros que variam entre ambientes sem constituir segredo (como porta HTTP, URLs de serviços, nível de log ou tamanho máximo de página), definidos via variáveis de ambiente ou arquivos de configuração por ambiente.</li>
+        <li><strong>Segredos (<em>Secrets</em>):</strong> credenciais de banco de dados, chaves privadas, segredos de assinatura de JWT, chaves de gateways de pagamento e tokens de integração, que devem ser injetados em tempo de execução por cofres de segredos (<em>Secrets Managers</em>) ou variáveis seguras do ambiente.</li>
+        <li><strong>Validação na inicialização (<em>Fail Fast</em>):</strong> ao iniciar, a aplicação deve validar se todas as variáveis obrigatórias estão presentes e no formato esperado; se faltar uma chave crítica, o processo deve falhar imediatamente com mensagem clara antes de aceitar tráfego.</li>
+        <li><strong>Rotação e revogação:</strong> planeje o sistema para aceitar rotação periódica de chaves e senhas sem exigir refatoração no código.</li>
+      </ul>
+
+      <pre><code>// Exemplo de validação de configurações e segredos na inicialização da aplicação
+function carregarConfiguracoes(env = process.env) {
+  const obrigatorias = ['PORT', 'DATABASE_URL', 'JWT_SECRET'];
+  const ausentes = obrigatorias.filter((chave) =&gt; !env[chave] || env[chave].trim() === '');
+
+  if (ausentes.length &gt; 0) {
+    throw new Error(`Variáveis de ambiente obrigatórias ausentes: ${ausentes.join(', ')}`);
+  }
+
+  return Object.freeze({
+    porta: Number(env.PORT) || 3000,
+    databaseUrl: env.DATABASE_URL,
+    jwtSecret: env.JWT_SECRET,
+    ambiente: env.NODE_ENV || 'development'
+  });
+}</code></pre>
+
+      <div class="nota-conceitual">
+        <strong>Nunca versione arquivos <code>.env</code> reais no Git</strong>
+        Inclua <code>.env</code> no <code>.gitignore</code> e mantenha apenas um arquivo modelo <code>.env.example</code> com os nomes das variáveis e valores fictícios de referência para orientar a equipe.
+      </div>
+
+      <div class="atividade-pratica">
+        <h4>Atividade Prática — Aula 1</h4>
+        <p>
+          Crie um exemplo de arquivo <code>.env.example</code> para uma API back-end com banco de dados, autenticação JWT e integração com gateway de pagamento, e explique por que validar variáveis obrigatórias logo na inicialização evita falhas silenciosas em produção.
+        </p>
+      </div>
+    </article>
+
+    <!-- =========================================================
+         AULA 2
+         ========================================================= -->
+    <article id="aula-2" class="bloco-aula">
+      <header class="cabecalho-aula">
+        <span class="numero-aula">Aula 2</span>
+        <h2>Monitoramento e logs – Aula complementar</h2>
+      </header>
+
+      <p>
+        Em arquiteturas modernas com múltiplos serviços, filas e funções, diagnosticar lentidão ou falhas intermitentes exige correlacionar <strong>logs estruturados</strong>, <strong>métricas operacionais</strong> e <strong>rastreamento distribuído</strong> em uma visão unificada da saúde do sistema.
+      </p>
+
+      <h3>Correlação de requisições, níveis de log e indicadores SLI/SLO</h3>
+      <table class="tabela-tecnica">
+        <thead>
+          <tr>
+            <th>Elemento</th>
+            <th>Função no Diagnóstico</th>
+            <th>Boa Prática</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Correlation ID / Trace ID</strong></td>
+            <td>Amarra todos os logs e chamadas internas originados de uma mesma requisição externa</td>
+            <td>Ler de cabeçalho de entrada confiável ou gerar UUID novo e propagar nas chamadas seguintes</td>
+          </tr>
+          <tr>
+            <td><strong>Níveis de Log</strong></td>
+            <td>Classifica severidade (<code>DEBUG</code>, <code>INFO</code>, <code>WARN</code>, <code>ERROR</code>) para filtrar ruído</td>
+            <td>Usar <code>ERROR</code> apenas para falhas reais que exigem atenção; manter <code>DEBUG</code> desativado por padrão em produção</td>
+          </tr>
+          <tr>
+            <td><strong>SLIs e SLOs</strong></td>
+            <td>Define indicadores (disponibilidade, latência p95, taxa de erro) e metas objetivas de confiabilidade</td>
+            <td>Basear alertas em degradação real dos objetivos em vez de oscilações pontuais irrelevantes</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <pre><code>// Exemplo de middleware que garante correlationId e registra resumo estruturado da requisição
+import { randomUUID } from 'node:crypto';
+
+function middlewareObservabilidade(req, res, next) {
+  const correlationId = req.headers['x-correlation-id'] || randomUUID();
+  const inicio = Date.now();
+
+  req.correlationId = correlationId;
+  res.setHeader('x-correlation-id', correlationId);
+
+  res.on('finish', () =&gt; {
+    console.log(JSON.stringify({
+      timestamp: new Date().toISOString(),
+      nivel: res.statusCode &gt;= 500 ? 'ERROR' : 'INFO',
+      correlationId,
+      metodo: req.method,
+      caminho: req.originalUrl || req.url,
+      status: res.statusCode,
+      duracaoMs: Date.now() - inicio
+    }));
+  });
+
+  next();
+}</code></pre>
+
+      <div class="nota-conceitual">
+        <strong>Logs devem ir para saída padrão (stdout/stderr) em ambientes containerizados</strong>
+        Em containers e plataformas em nuvem, escrever logs estruturados na saída padrão permite que o agente de coleta da infraestrutura centralize, indexe e retenha os eventos sem encher o disco local do container.
+      </div>
+
+      <div class="atividade-pratica">
+        <h4>Atividade Prática — Aula 2</h4>
+        <p>
+          Explique como um <code>correlationId</code> ajuda a investigar uma falha ocorrida no terceiro serviço de uma cadeia de chamadas e descreva a diferença entre registrar eventos com nível <code>INFO</code>, <code>WARN</code> e <code>ERROR</code>.
+        </p>
+      </div>
+    </article>
+
+    <!-- =========================================================
+         AULA 3
+         ========================================================= -->
+    <article id="aula-3" class="bloco-aula">
+      <header class="cabecalho-aula">
+        <span class="numero-aula">Aula 3</span>
+        <h2>Orquestração de microsserviços – Aula complementar</h2>
+      </header>
+
+      <p>
+        À medida que o número de containers e microsserviços cresce, gerenciar manualmente onde cada instância roda, reiniciar processos que falharam, distribuir tráfego, atualizar versões sem indisponibilidade e escalar conforme a carga torna-se inviável sem plataformas e padrões de <strong>orquestração</strong>.
+      </p>
+
+      <h3>Orquestração de infraestrutura e coordenação de fluxos</h3>
+      <ul>
+        <li><strong>Orquestração de containers (ex.: Kubernetes / plataformas gerenciadas):</strong> automatiza agendamento de instâncias, descoberta de serviços (<em>service discovery</em>), balanceamento interno, injeção de configurações/segredos, autorrecuperação (reinício automático ao falhar <em>liveness probe</em>) e escala horizontal (<em>autoscaling</em>).</li>
+        <li><strong>Atualizações sem interrupção (<em>Rolling Updates</em>):</strong> novas réplicas são inicializadas e validadas pelos testes de prontidão (<em>readiness</em>) antes de encerrar gradualmente as réplicas antigas.</li>
+        <li><strong>Coordenação de fluxos de negócio (Saga orquestrada vs. coreografada):</strong> além da infraestrutura, processos distribuídos entre domínios exigem controle de estados intermediários, idempotência, timeouts e ações compensatórias quando etapas posteriores falham.</li>
+        <li><strong>Políticas de resiliência na rede interna:</strong> limites de tentativas, circuit breakers e timeouts evitam que a lentidão de um microsserviço derrube toda a malha de serviços dependentes.</li>
+      </ul>
+
+      <pre><code># Exemplo conceitual de manifesto declarativo de serviço orquestrado
+servico: api-pedidos
+replicas: 3
+imagem: registry.exemplo.com/api-pedidos:1.4.2
+recursos:
+  cpu: "500m"
+  memoria: "512Mi"
+sondas:
+  liveness: "/health/live"
+  readiness: "/health/ready"
+configuracoes_via_segredo:
+  - DATABASE_URL
+  - JWT_SECRET</code></pre>
+
+      <div class="nota-conceitual">
+        <strong>Orquestração de containers vs. orquestração de processos de negócio</strong>
+        O orquestrador de containers garante que as instâncias dos serviços estejam saudáveis, escaladas e conectadas na infraestrutura; já a orquestração de fluxo de negócio coordena a sequência lógica e as compensações entre domínios (como pedido, estoque e pagamento).
+      </div>
+
+      <div class="atividade-pratica">
+        <h4>Atividade Prática — Aula 3</h4>
+        <p>
+          Diferencie o papel de um orquestrador de containers (como o Kubernetes) da orquestração de um fluxo de negócio distribuído (padrão Saga), e explique como sondas de <em>liveness</em> e <em>readiness</em> contribuem para manter a disponibilidade durante um deploy.
+        </p>
+      </div>
+    </article>
+
+    <div class="navegacao-topo-aula">
+      <a href="index.html" class="link-voltar">&larr; Voltar ao sumário do 3º Bimestre</a>
+      <a href="#aula-1" class="link-voltar">Topo da Semana 21 &uarr;</a>
+    </div>
+
+  </main>
+
+  <footer class="rodape-principal">
+    <div class="container">
+      <p>Programação Back-End — 3º Bimestre (Semana 21) • Rafael Vainisckas Lapreza</p>
+    </div>
+  </footer>
+
+</body>
+</html>

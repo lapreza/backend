@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Semana 24 — Práticas de Segurança em Servidores Web</title>
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+
+  <header class="cabecalho-principal">
+    <div class="container">
+      <span class="etiqueta-disciplina">Programação Back-End • 4º Bimestre • Rafael Vainisckas Lapreza</span>
+      <h1>Semana 24 (S24): Práticas de Segurança em Servidores Web</h1>
+      <p class="subtitulo-cabecalho">
+        Endurecimento (hardening) de servidores web, práticas defensivas em APIs e monitoramento contínuo de segurança para detecção de ameaças.
+      </p>
+    </div>
+  </header>
+
+  <nav class="nav-bimestres" aria-label="Navegação por Bimestre">
+    <div class="container">
+      <ul>
+        <li><a href="../index.html">1º Bimestre</a></li>
+        <li><a href="../2b/index.html">2º Bimestre</a></li>
+        <li><a href="../3b/index.html">3º Bimestre</a></li>
+        <li><a href="index.html" class="ativo">4º Bimestre</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <main class="container">
+
+    <div class="navegacao-topo-aula">
+      <a href="index.html" class="link-voltar">&larr; Voltar ao sumário do 4º Bimestre</a>
+      <span>Módulo S24 • 3 Aulas</span>
+    </div>
+
+    <aside class="indice-rapido-aulas" aria-label="Índice das aulas da semana">
+      <span>Conteúdo desta página:</span>
+      <ul>
+        <li><a href="#aula-1">Aula 1: Configuração de servidores seguros</a></li>
+        <li><a href="#aula-2">Aula 2: Segurança em APIs</a></li>
+        <li><a href="#aula-3">Aula 3: Monitoramento de segurança</a></li>
+      </ul>
+    </aside>
+
+    <!-- =========================================================
+         AULA 1
+         ========================================================= -->
+    <article id="aula-1" class="bloco-aula">
+      <header class="cabecalho-aula">
+        <span class="numero-aula">Aula 1</span>
+        <h2>Configuração de servidores seguros</h2>
+      </header>
+
+      <p>
+        Configurar um servidor web seguro (<em>server hardening</em>) consiste em reduzir a superfície de ataque do ambiente, proteger a comunicação em trânsito, restringir permissões do processo e aplicar cabeçalhos HTTP defensivos para impedir explorações comuns no cliente e no servidor.
+      </p>
+
+      <h3>Endurecimento de TLS, cabeçalhos HTTP e superfície mínima</h3>
+      <ul>
+        <li><strong>TLS moderno e redirecionamento HTTPS:</strong> desative protocolos obsoletos (como TLS 1.0 e 1.1), habilite apenas TLS 1.2/1.3 com cifras fortes e redirecione tráfego HTTP (porta 80) para HTTPS (porta 443).</li>
+        <li><strong>Cabeçalhos de segurança HTTP:</strong> envie <code>Strict-Transport-Security</code> (HSTS), <code>X-Content-Type-Options: nosniff</code>, <code>X-Frame-Options: DENY</code> (ou diretiva <code>frame-ancestors</code> em CSP) e <code>Referrer-Policy</code>.</li>
+        <li><strong>Ocultação de assinaturas de software:</strong> desabilite banners detalhados (como <code>server_tokens off</code> ou remoção de <code>X-Powered-By</code>) para não entregar gratuitamente versões exatas de servidor e framework.</li>
+        <li><strong>Execução sem privilégios de root e limites de conexão:</strong> execute o serviço com usuário dedicado de sistema, feche portas desnecessárias no firewall e limite tamanho de requisições e timeouts.</li>
+      </ul>
+
+      <pre><code># Exemplo de bloco seguro em servidor web / proxy reverso (Nginx)
+server {
+    listen 443 ssl http2;
+    server_name api.dominio.com.br;
+
+    server_tokens off;
+    ssl_protocols TLSv1.2 TLSv1.3;
+
+    client_max_body_size 2m;
+    client_body_timeout 10s;
+    client_header_timeout 10s;
+
+    add_header Strict-Transport-Security "max-age=31536000; includeSubDomains" always;
+    add_header X-Content-Type-Options "nosniff" always;
+    add_header X-Frame-Options "DENY" always;
+    add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+
+    location / {
+        proxy_pass http://127.0.0.1:3000;
+        proxy_hide_header X-Powered-By;
+    }
+}</code></pre>
+
+      <div class="nota-conceitual">
+        <strong>Defesa em profundidade no servidor</strong>
+        Nenhuma configuração isolada resolve todos os riscos: combine firewall de rede, TLS atualizado, proxy reverso endurecido, isolamento de processos e validação dentro da aplicação back-end.
+      </div>
+
+      <div class="atividade-pratica">
+        <h4>Atividade Prática — Aula 1</h4>
+        <p>
+          Explique a função de cada um dos cabeçalhos <code>Strict-Transport-Security</code>, <code>X-Content-Type-Options: nosniff</code> e <code>X-Frame-Options: DENY</code>, e descreva por que limitar o tamanho máximo do corpo da requisição (<code>client_max_body_size</code>) ajuda a proteger o servidor.
+        </p>
+      </div>
+    </article>
+
+    <!-- =========================================================
+         AULA 2
+         ========================================================= -->
+    <article id="aula-2" class="bloco-aula">
+      <header class="cabecalho-aula">
+        <span class="numero-aula">Aula 2</span>
+        <h2>Segurança em APIs</h2>
+      </header>
+
+      <p>
+        APIs concentram lógica de negócio e acesso direto aos dados da organização, tornando-se alvos frequentes de enumeração de objetos, abuso automatizado, injeção de comandos e exposição excessiva de propriedades. Proteger APIs exige controles rigorosos em todas as rotas.
+      </p>
+
+      <h3>Principais riscos (OWASP API Security) e defesas práticas</h3>
+      <table class="tabela-tecnica">
+        <thead>
+          <tr>
+            <th>Risco / Vulnerabilidade</th>
+            <th>Como Ocorre</th>
+            <th>Contramedida no Back-End</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>BOLA / IDOR (Quebra de Autorização em Nível de Objeto)</strong></td>
+            <td>Usuário autenticado altera o ID na URL ou corpo e acessa dados de outro usuário</td>
+            <td>Filtrar consultas pelo ID do usuário autenticado ou validar propriedade/permissão no banco antes de responder</td>
+          </tr>
+          <tr>
+            <td><strong>Exposição Excessiva de Dados / Propriedades</strong></td>
+            <td>API devolve o objeto completo do banco (com campos internos) ou aceita campos privilegiados no payload</td>
+            <td>Usar DTOs/projeções explícitas na saída e whitelists de campos permitidos na entrada</td>
+          </tr>
+          <tr>
+            <td><strong>Consumo Irrestrito de Recursos</strong></td>
+            <td>Endpoints sem paginação ou sem limite de taxa permitem requisições massivas ou consultas gigantes</td>
+            <td>Impor rate limiting, paginação obrigatória com limite máximo e timeouts de consulta</td>
+          </tr>
+          <tr>
+            <td><strong>Injeção (SQL / NoSQL / Command)</strong></td>
+            <td>Entradas não validadas são concatenadas diretamente em consultas ou comandos</td>
+            <td>Usar queries parametrizadas, validação de schema estrita e escapar/rejeitar operadores não permitidos</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <pre><code>// Exemplo de projeção explícita (DTO) para evitar vazamento de campos internos
+function serializarUsuarioPublico(registroBanco) {
+  return {
+    id: registroBanco.id,
+    nome: registroBanco.nome,
+    email: registroBanco.email,
+    perfil: registroBanco.perfil
+    // Campos como senha_hash, token_recuperacao e tentativas_login nunca são incluídos
+  };
+}</code></pre>
+
+      <div class="nota-conceitual">
+        <strong>Identificadores previsíveis facilitam enumeração</strong>
+        Sempre que possível, combine controle rigoroso de autorização no servidor com identificadores não sequenciais (como UUIDv4/ULID) em recursos expostos publicamente para dificultar varreduras automatizadas.
+      </div>
+
+      <div class="atividade-pratica">
+        <h4>Atividade Prática — Aula 2</h4>
+        <p>
+          Analise uma rota <code>PUT /api/perfil/:id</code> que recebe <code>req.body</code> e atualiza diretamente a tabela de usuários no banco. Aponte duas falhas graves de segurança nesse código e reescreva a lógica aplicando validação de entrada, whitelist de campos e verificação de autorização.
+        </p>
+      </div>
+    </article>
+
+    <!-- =========================================================
+         AULA 3
+         ========================================================= -->
+    <article id="aula-3" class="bloco-aula">
+      <header class="cabecalho-aula">
+        <span class="numero-aula">Aula 3</span>
+        <h2>Monitoramento de segurança</h2>
+      </header>
+
+      <p>
+        Manter servidores e APIs seguros exige visibilidade contínua sobre o comportamento do tráfego e das operações sensíveis. O <strong>monitoramento de segurança</strong> combina coleta estruturada de eventos, correlação de alertas e resposta rápida diante de padrões suspeitos.
+      </p>
+
+      <h3>Indicadores de atividade suspeita e resposta automatizada</h3>
+      <ul>
+        <li><strong>Monitoramento de borda e aplicação:</strong> correlacione logs de acesso do servidor web (status HTTP, latência, tamanho de resposta, IP/ASN) com eventos de negócio da API (falhas de autenticação, bloqueios de permissão, trocas de senha e exportações em massa).</li>
+        <li><strong>Detecção baseada em limiares e comportamento:</strong> configure alertas para taxas anômalas de erros <code>401</code>, <code>403</code>, <code>404</code> e <code>429</code>, tentativas de acesso a rotas administrativas inexistentes (ex.: <code>/.env</code>, <code>/wp-admin</code>) ou horários atípicos de operações privilegiadas.</li>
+        <li><strong>Proteção ativa e contenção:</strong> integre alertas a mecanismos de bloqueio temporário por IP/token, desafios adicionais no login ou revogação imediata de sessões comprometidas.</li>
+        <li><strong>Integridade e retenção dos registros:</strong> envie logs para armazenamento centralizado com controle de acesso restrito para impedir que um invasor apague rastros localmente no servidor.</li>
+      </ul>
+
+      <pre><code>// Exemplo de detector simples de rajada de falhas de acesso por IP
+const falhasPorIp = new Map();
+
+function registrarFalhaSeguranca(ip, rota, limite = 10, janelaMs = 60000) {
+  const agora = Date.now();
+  const historico = (falhasPorIp.get(ip) || []).filter((ts) =&gt; agora - ts &lt; janelaMs);
+  historico.push(agora);
+  falhasPorIp.set(ip, historico);
+
+  if (historico.length &gt;= limite) {
+    console.error(JSON.stringify({
+      alerta: 'POSSIVEL_VARREDURA_OU_FORCA_BRUTA',
+      ip,
+      rota,
+      ocorrenciasNaJanela: historico.length,
+      timestamp: new Date(agora).toISOString()
+    }));
+  }
+}</code></pre>
+
+      <div class="nota-conceitual">
+        <strong>Ajuste limiares para evitar fadiga de alertas</strong>
+        Um sistema de monitoramento que dispara centenas de falsos positivos por hora acaba sendo ignorado pela equipe. Calibre os limiares com base no tráfego legítimo real da aplicação e priorize alertas acionáveis.
+      </div>
+
+      <div class="atividade-pratica">
+        <h4>Atividade Prática — Aula 3</h4>
+        <p>
+          Descreva como você configuraria o monitoramento de segurança para detectar: (a) varredura automatizada de endpoints inexistentes no servidor web e (b) tentativa de força bruta contra o endpoint <code>POST /api/login</code>, indicando os campos registrados no log e a ação de contenção recomendada.
+        </p>
+      </div>
+    </article>
+
+    <div class="navegacao-topo-aula">
+      <a href="index.html" class="link-voltar">&larr; Voltar ao sumário do 4º Bimestre</a>
+      <a href="#aula-1" class="link-voltar">Topo da Semana 24 &uarr;</a>
+    </div>
+
+  </main>
+
+  <footer class="rodape-principal">
+    <div class="container">
+      <p>Programação Back-End — 4º Bimestre (Semana 24) • Rafael Vainisckas Lapreza</p>
+    </div>
+  </footer>
+
+</body>
+</html>

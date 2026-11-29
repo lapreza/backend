@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Semana 8 — Aplicações</title>
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+
+  <header class="cabecalho-principal">
+    <div class="container">
+      <span class="etiqueta-disciplina">Programação Back-End • 2º Bimestre • Rafael Vainisckas Lapreza</span>
+      <h1>Semana 8 (S8): Aplicações</h1>
+      <p class="subtitulo-cabecalho">
+        Arquitetura monolítica vs. microsserviços, design patterns aplicados ao back-end e estratégias de escalabilidade e performance.
+      </p>
+    </div>
+  </header>
+
+  <nav class="nav-bimestres" aria-label="Navegação por Bimestre">
+    <div class="container">
+      <ul>
+        <li><a href="../index.html">1º Bimestre</a></li>
+        <li><a href="index.html" class="ativo">2º Bimestre</a></li>
+        <li><a href="../3b/index.html">3º Bimestre</a></li>
+        <li><a href="../4b/index.html">4º Bimestre</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <main class="container">
+
+    <div class="navegacao-topo-aula">
+      <a href="index.html" class="link-voltar">&larr; Voltar ao sumário do 2º Bimestre</a>
+      <span>Módulo S8 • 3 Aulas</span>
+    </div>
+
+    <aside class="indice-rapido-aulas" aria-label="Índice das aulas da semana">
+      <span>Conteúdo desta página:</span>
+      <ul>
+        <li><a href="#aula-1">Aula 1: Arquitetura monolítica vs. microsserviços</a></li>
+        <li><a href="#aula-2">Aula 2: Design patterns para back-end</a></li>
+        <li><a href="#aula-3">Aula 3: Escalabilidade e performance</a></li>
+      </ul>
+    </aside>
+
+    <!-- =========================================================
+         AULA 1
+         ========================================================= -->
+    <article id="aula-1" class="bloco-aula">
+      <header class="cabecalho-aula">
+        <span class="numero-aula">Aula 1</span>
+        <h2>Arquitetura monolítica vs. microsserviços</h2>
+      </header>
+
+      <p>
+        Definir a arquitetura de uma aplicação back-end envolve decidir como os módulos de negócio, o acesso a dados, os processos de deploy e os times de desenvolvimento serão organizados. Duas abordagens clássicas — o <strong>monolito</strong> e os <strong>microsserviços</strong> — atendem a contextos distintos e trazem trade-offs importantes.
+      </p>
+
+      <h3>Monolito vs. Microsserviços</h3>
+      <p>
+        Na <strong>arquitetura monolítica</strong>, toda a aplicação (ou grande parte de seus módulos de domínio) é construída, testada e implantada como uma unidade coesa — o que não significa ausência de organização interna, pois um <em>monolito modular</em> bem estruturado separa domínios com clareza. Já na <strong>arquitetura de microsserviços</strong>, o sistema é dividido em serviços independentes, cada qual focado em um domínio de negócio específico, com deploy autônomo e comunicação via rede (HTTP/REST, gRPC, mensageria).
+      </p>
+
+      <table class="tabela-tecnica">
+        <thead>
+          <tr>
+            <th>Critério</th>
+            <th>Arquitetura Monolítica</th>
+            <th>Arquitetura de Microsserviços</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Complexidade inicial e deploy</strong></td>
+            <td>Mais simples de iniciar, depurar e implantar em um único artefato</td>
+            <td>Maior complexidade operacional, de rede, observabilidade e deploy distribuído</td>
+          </tr>
+          <tr>
+            <td><strong>Consistência de dados</strong></td>
+            <td>Mais direta com banco compartilhado e transações locais ACID</td>
+            <td>Exige isolamento de dados por serviço e estratégias distribuídas (como eventos / Saga)</td>
+          </tr>
+          <tr>
+            <td><strong>Escala independente</strong></td>
+            <td>Escala o bloco como um todo (ou exige separação prévia de módulos)</td>
+            <td>Permite escalar serviços com maior demanda de forma independente</td>
+          </tr>
+          <tr>
+            <td><strong>Quando costuma fazer sentido</strong></td>
+            <td>Times menores, domínios ainda em descoberta, MVPs e sistemas coesos</td>
+            <td>Sistemas grandes, times independentes e gargalos claros de escala/autonomia</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="nota-conceitual">
+        <strong>Microsserviços não são "bala de prata"</strong>
+        Dividir um sistema pequeno ou imaturo em dezenas de microsserviços cedo demais costuma introduzir latência de rede, falhas parciais e sobrecarga de infraestrutura antes de resolver um problema real. Começar com um monolito modular claro e evoluir serviços conforme a necessidade é uma prática amplamente adotada.
+      </div>
+
+      <div class="atividade-pratica">
+        <h4>Atividade Prática — Aula 1</h4>
+        <p>
+          Compare o cenário de um sistema de gestão escolar de médio porte com o de uma plataforma de comércio eletrônico em alta escala. Indique qual abordagem arquitetural você adotaria inicialmente em cada caso e justifique considerando consistência de dados, operação e tamanho da equipe.
+        </p>
+      </div>
+    </article>
+
+    <!-- =========================================================
+         AULA 2
+         ========================================================= -->
+    <article id="aula-2" class="bloco-aula">
+      <header class="cabecalho-aula">
+        <span class="numero-aula">Aula 2</span>
+        <h2>Design patterns para back-end</h2>
+      </header>
+
+      <p>
+        <strong>Design patterns</strong> (padrões de projeto) são soluções recorrentes e testadas para problemas comuns de estruturação e comunicação de software. No back-end, eles ajudam a desacoplar regras de negócio de detalhes de infraestrutura, facilitar testes unitários e lidar com falhas em sistemas distribuídos.
+      </p>
+
+      <h3>Padrões estruturais e de acesso a dados</h3>
+      <ul>
+        <li><strong>Repository / Data Access:</strong> abstrai a origem dos dados (SQL, NoSQL, API externa ou memória em testes), permitindo que a camada de serviço trabalhe com interfaces consistentes sem conhecer detalhes de query.</li>
+        <li><strong>Service / Use Case Layer:</strong> concentra a orquestração de regras de negócio, validações e transações, mantendo controladores HTTP leves e focados em transporte.</li>
+        <li><strong>Dependency Injection (Injeção de Dependência):</strong> fornece dependências (como repositórios, clientes HTTP ou loggers) de fora para dentro da classe/função, facilitando a substituição por mocks ou implementações alternativas.</li>
+        <li><strong>Factory:</strong> encapsula a criação de objetos ou clientes configurados quando a construção envolve variações ou regras específicas.</li>
+      </ul>
+
+      <pre><code>// Exemplo de Injeção de Dependência + Repository em serviço de domínio
+class ServicoAssinatura {
+  constructor(usuarioRepository, gatewayPagamento) {
+    this.usuarioRepository = usuarioRepository;
+    this.gatewayPagamento = gatewayPagamento;
+  }
+
+  async ativarPlano(usuarioId, plano) {
+    const usuario = await this.usuarioRepository.buscarPorId(usuarioId);
+    if (!usuario) {
+      throw new Error('Usuário não encontrado');
+    }
+
+    const cobranca = await this.gatewayPagamento.cobrar(usuario.email, plano.valor);
+    await this.usuarioRepository.atualizarStatus(usuarioId, 'ativo', cobranca.id);
+
+    return { usuarioId, plano: plano.nome, status: 'ativo' };
+  }
+}</code></pre>
+
+      <h3>Padrões de resiliência em chamadas entre serviços</h3>
+      <ul>
+        <li><strong>Circuit Breaker:</strong> monitora falhas consecutivas em chamadas a um serviço ou recurso externo; ao atingir um limite, "abre o circuito" e falha rapidamente sem sobrecarregar um sistema já degradado, testando recuperação após um intervalo.</li>
+        <li><strong>Retry com Backoff:</strong> tenta novamente operações transitórias com espera crescente (e preferencialmente <em>jitter</em>), evitando tempestades de requisições simultâneas.</li>
+      </ul>
+
+      <div class="nota-conceitual">
+        <strong>Padrões servem à clareza, não à burocracia</strong>
+        Aplicar um padrão sem necessidade real cria abstrações vazias. Use padrões quando eles reduzem acoplamento, protegem contra falhas ou tornam o código mais testável e legível.
+      </div>
+
+      <div class="atividade-pratica">
+        <h4>Atividade Prática — Aula 2</h4>
+        <p>
+          Refatore mentalmente (ou em código) um fluxo de cadastro de pedido que mistura validação, SQL direto e chamada a serviço de estoque/pagamento dentro de uma única função, separando-o em <em>Repository</em> e <em>Service</em> com injeção de dependência e explicando como isso facilita testes automatizados.
+        </p>
+      </div>
+    </article>
+
+    <!-- =========================================================
+         AULA 3
+         ========================================================= -->
+    <article id="aula-3" class="bloco-aula">
+      <header class="cabecalho-aula">
+        <span class="numero-aula">Aula 3</span>
+        <h2>Escalabilidade e performance</h2>
+      </header>
+
+      <p>
+        Uma aplicação pode funcionar perfeitamente em ambiente local com poucas requisições e apresentar lentidão severa ou quedas quando dezenas ou milhares de usuários acessam o sistema ao mesmo tempo. Trabalhar <strong>performance</strong> (rapidez no atendimento de requisições) e <strong>escalabilidade</strong> (capacidade de sustentar crescimento de carga) exige medir gargalos e atuar nos pontos certos.
+      </p>
+
+      <h3>Escala vertical vs. escala horizontal e statelessness</h3>
+      <ul>
+        <li><strong>Escala vertical (<em>scale up</em>):</strong> aumentar recursos de uma única instância (mais CPU, RAM, disco mais rápido). Tem limite físico/financeiro e mantém ponto único de falha se houver só uma máquina.</li>
+        <li><strong>Escala horizontal (<em>scale out</em>):</strong> adicionar mais instâncias/nós da aplicação distribuindo o tráfego por meio de um <em>load balancer</em>. Para escalar horizontalmente com facilidade, as instâncias da aplicação devem ser preferencialmente <strong>stateless</strong> (não depender de sessão salva apenas na memória local de um único servidor).</li>
+      </ul>
+
+      <h3>Estratégias práticas de desempenho</h3>
+      <ol>
+        <li><strong>Meça antes de otimizar:</strong> utilize métricas de latência (como p50, p95 e p99), taxa de erro, uso de CPU/memória e planos de execução de consultas para identificar o gargalo real.</li>
+        <li><strong>Otimize o acesso a dados:</strong> evite consultas redundantes dentro de loops (problema N+1), selecione apenas os campos necessários, use índices adequados e aplique paginação.</li>
+        <li><strong>Use cache onde fizer sentido:</strong> armazene temporariamente resultados caros ou leituras frequentes (em memória ou cache distribuído), definindo políticas claras de expiração (TTL) e invalidação para não servir dados obsoletos indevidamente.</li>
+        <li><strong>Processe tarefas pesadas de forma assíncrona:</strong> envio de e-mails, geração de relatórios ou processamento de arquivos podem rodar em segundo plano via filas/workers em vez de bloquear a resposta HTTP.</li>
+      </ol>
+
+      <div class="nota-conceitual">
+        <strong>O banco de dados costuma ser o gargalo compartilhado</strong>
+        Adicionar mais instâncias de API atrás de um balanceador de carga não resolve sozinho uma consulta sem índice, um bloqueio de tabela ou conexões esgotadas no banco de dados.
+      </div>
+
+      <div class="atividade-pratica">
+        <h4>Atividade Prática — Aula 3</h4>
+        <p>
+          Escolha um endpoint lento que lista relatórios detalhados e dispara consultas adicionais para cada registro. Descreva como você diagnosticaria o gargalo e proponha pelo menos três melhorias combinando acesso a dados, cache ou processamento assíncrono e escala horizontal.
+        </p>
+      </div>
+    </article>
+
+    <div class="navegacao-topo-aula">
+      <a href="index.html" class="link-voltar">&larr; Voltar ao sumário do 2º Bimestre</a>
+      <a href="#aula-1" class="link-voltar">Topo da Semana 8 &uarr;</a>
+    </div>
+
+  </main>
+
+  <footer class="rodape-principal">
+    <div class="container">
+      <p>Programação Back-End — 2º Bimestre (Semana 8) • Rafael Vainisckas Lapreza</p>
+    </div>
+  </footer>
+
+</body>
+</html>

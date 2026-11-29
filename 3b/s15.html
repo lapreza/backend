@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Semana 15 — Fundamentos de Servidores e Segurança</title>
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+
+  <header class="cabecalho-principal">
+    <div class="container">
+      <span class="etiqueta-disciplina">Programação Back-End • 3º Bimestre • Rafael Vainisckas Lapreza</span>
+      <h1>Semana 15 (S15): Fundamentos de Servidores e Segurança</h1>
+      <p class="subtitulo-cabecalho">
+        Configuração de servidores web, criação de APIs seguras e testes de vulnerabilidade para proteger aplicações contra ameaças.
+      </p>
+    </div>
+  </header>
+
+  <nav class="nav-bimestres" aria-label="Navegação por Bimestre">
+    <div class="container">
+      <ul>
+        <li><a href="../index.html">1º Bimestre</a></li>
+        <li><a href="../2b/index.html">2º Bimestre</a></li>
+        <li><a href="index.html" class="ativo">3º Bimestre</a></li>
+        <li><a href="../4b/index.html">4º Bimestre</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <main class="container">
+
+    <div class="navegacao-topo-aula">
+      <a href="index.html" class="link-voltar">&larr; Voltar ao sumário do 3º Bimestre</a>
+      <span>Módulo S15 • 3 Aulas</span>
+    </div>
+
+    <aside class="indice-rapido-aulas" aria-label="Índice das aulas da semana">
+      <span>Conteúdo desta página:</span>
+      <ul>
+        <li><a href="#aula-1">Aula 1: Introdução aos servidores web</a></li>
+        <li><a href="#aula-2">Aula 2: Criação de APIs seguras</a></li>
+        <li><a href="#aula-3">Aula 3: Testes de segurança em aplicações</a></li>
+      </ul>
+    </aside>
+
+    <!-- =========================================================
+         AULA 1
+         ========================================================= -->
+    <article id="aula-1" class="bloco-aula">
+      <header class="cabecalho-aula">
+        <span class="numero-aula">Aula 1</span>
+        <h2>Introdução aos servidores web</h2>
+      </header>
+
+      <p>
+        Um <strong>servidor web</strong> é o componente de software ou infraestrutura responsável por receber conexões de rede, interpretar o protocolo HTTP/HTTPS, entregar recursos estáticos ou encaminhar requisições dinâmicas para aplicações back-end e devolver respostas adequadas aos clientes.
+      </p>
+
+      <h3>Papel do servidor web e proxy reverso na arquitetura</h3>
+      <ul>
+        <li><strong>Atendimento de conexões e TLS:</strong> gerencia sockets, encerramento TLS/HTTPS, compressão e cabeçalhos HTTP de forma centralizada e eficiente.</li>
+        <li><strong>Proxy reverso e roteamento:</strong> atua na frente da aplicação back-end, direcionando rotas para serviços específicos, balanceando carga ou servindo arquivos estáticos diretamente.</li>
+        <li><strong>Isolamento da aplicação:</strong> evita expor diretamente o processo da aplicação sem filtragem de cabeçalhos, limites de tamanho de requisição ou políticas de tempo limite (<em>timeouts</em>).</li>
+        <li><strong>Logs de acesso e diagnóstico:</strong> registra IP de origem, método, caminho, código de status HTTP, tempo de resposta e user-agent para análise operacional.</li>
+      </ul>
+
+      <pre><code># Exemplo conceitual de configuração de proxy reverso e cabeçalhos de segurança
+server {
+    listen 443 ssl;
+    server_name api.exemplo.local;
+
+    add_header X-Content-Type-Options "nosniff" always;
+    add_header X-Frame-Options "DENY" always;
+
+    location / {
+        proxy_pass http://127.0.0.1:3000;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+}</code></pre>
+
+      <div class="nota-conceitual">
+        <strong>Superfície mínima e configuração explícita</strong>
+        Desative módulos desnecessários, oculte informações excessivas de versão quando não forem úteis, aplique TLS moderno e defina timeouts adequados para evitar conexões penduradas ou esgotamento de recursos.
+      </div>
+
+      <div class="atividade-pratica">
+        <h4>Atividade Prática — Aula 1</h4>
+        <p>
+          Explique a diferença entre um servidor de aplicação back-end e um servidor web atuando como proxy reverso na frente dele. Liste três responsabilidades que o proxy reverso assume e por que cabeçalhos como <code>X-Forwarded-For</code> e <code>X-Forwarded-Proto</code> são relevantes.
+        </p>
+      </div>
+    </article>
+
+    <!-- =========================================================
+         AULA 2
+         ========================================================= -->
+    <article id="aula-2" class="bloco-aula">
+      <header class="cabecalho-aula">
+        <span class="numero-aula">Aula 2</span>
+        <h2>Criação de APIs seguras</h2>
+      </header>
+
+      <p>
+        Criar uma API segura exige tratar toda entrada externa como potencialmente não confiável, aplicar controles de acesso consistentes e evitar que falhas de validação ou exposição de dados comprometam a integridade e a confidencialidade do sistema.
+      </p>
+
+      <h3>Fundamentos de defesa na criação de APIs</h3>
+      <ul>
+        <li><strong>Validação de entrada e tipagem estrita:</strong> valide tipos, formatos, faixas de valores, tamanho de payloads e campos permitidos logo na fronteira da API; rejeite estruturas inválidas com status <code>400</code> ou <code>422</code>.</li>
+        <li><strong>Consultas parametrizadas e prevenção de injeção:</strong> nunca concatene entradas do usuário diretamente em comandos SQL, comandos de sistema ou consultas estruturadas; utilize parâmetros preparados e camadas de acesso seguras.</li>
+        <li><strong>Controle de acesso por objeto e função:</strong> verifique não apenas se o usuário está autenticado, mas se tem permissão específica e vínculo legítimo com o recurso solicitado.</li>
+        <li><strong>Tratamento seguro de erros:</strong> devolva mensagens claras e padronizadas ao cliente sem expor caminhos internos, consultas, stack traces ou credenciais.</li>
+      </ul>
+
+      <pre><code>// Exemplo de validação de payload e uso de consulta parametrizada
+function validarCriacaoTarefa(corpo) {
+  const erros = [];
+
+  if (typeof corpo?.titulo !== 'string' || corpo.titulo.trim().length &lt; 3) {
+    erros.push('O campo "titulo" deve ter ao menos 3 caracteres.');
+  }
+
+  if (corpo?.prioridade && !['baixa', 'media', 'alta'].includes(corpo.prioridade)) {
+    erros.push('O campo "prioridade" deve ser baixa, media ou alta.');
+  }
+
+  return erros;
+}
+
+// Exemplo com placeholder parametrizado (evita SQL Injection)
+const sql = 'INSERT INTO tarefas (titulo, prioridade, usuario_id) VALUES (?, ?, ?)';
+const params = [tituloLimpo, prioridadeValidada, usuarioIdAutenticado];</code></pre>
+
+      <div class="nota-conceitual">
+        <strong>Mass assignment (atribuição em massa)</strong>
+        Nunca repasse diretamente o corpo inteiro de uma requisição (<code>req.body</code>) para o modelo ou comando de atualização/criação. Extraia explicitamente apenas os campos permitidos para aquela operação.
+      </div>
+
+      <div class="atividade-pratica">
+        <h4>Atividade Prática — Aula 2</h4>
+        <p>
+          Analise um endpoint <code>POST /api/usuarios</code> e um <code>PATCH /api/pedidos/:id</code>. Descreva quais validações de entrada, checagens de autorização e cuidados com dados sensíveis devem estar presentes antes de persistir os dados.
+        </p>
+      </div>
+    </article>
+
+    <!-- =========================================================
+         AULA 3
+         ========================================================= -->
+    <article id="aula-3" class="bloco-aula">
+      <header class="cabecalho-aula">
+        <span class="numero-aula">Aula 3</span>
+        <h2>Testes de segurança em aplicações</h2>
+      </header>
+
+      <p>
+        Configurar regras de segurança no papel não garante que estejam funcionando na prática. <strong>Testes de segurança em aplicações</strong> buscam identificar falhas de implementação, configurações frágeis, dependências vulneráveis e brechas de controle de acesso antes que sejam exploradas.
+      </p>
+
+      <h3>Abordagens de teste de segurança</h3>
+      <table class="tabela-tecnica">
+        <thead>
+          <tr>
+            <th>Tipo de verificação</th>
+            <th>O que avalia</th>
+            <th>Quando aplicar</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Análise estática (SAST) / Linting de segurança</strong></td>
+            <td>Padrões inseguros no código-fonte, uso de funções perigosas, segredos hardcoded ou falhas de lógica</td>
+            <td>Durante o desenvolvimento e em pipelines de integração contínua (CI)</td>
+          </tr>
+          <tr>
+            <td><strong>Verificação de dependências (SCA)</strong></td>
+            <td>Bibliotecas e pacotes de terceiros com vulnerabilidades conhecidas (CVEs)</td>
+            <td>Continuamente no repositório e antes de gerar imagens/releases</td>
+          </tr>
+          <tr>
+            <td><strong>Testes dinâmicos e de autorização (DAST / casos negativos)</strong></td>
+            <td>Comportamento da aplicação em execução frente a requisições inválidas, bypass de permissão, rate limit ou headers ausentes</td>
+            <td>Em ambientes de teste/homologação com escopo e autorização explícitos</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h3>Roteiro prático de casos negativos em APIs</h3>
+      <ul>
+        <li><strong>Acesso sem autenticação:</strong> chamar rotas protegidas sem token/sessão ou com token expirado/inválido e confirmar resposta <code>401</code>.</li>
+        <li><strong>Quebra de autorização (IDOR / função):</strong> tentar acessar ou alterar recurso de outro usuário ou executar ação administrativa com conta comum e confirmar negação (<code>403</code>/<code>404</code> conforme regra).</li>
+        <li><strong>Entradas malformadas e limites:</strong> enviar campos ausentes, tipos errados, strings muito longas ou valores negativos em quantidades/preços e verificar rejeição controlada.</li>
+      </ul>
+
+      <div class="nota-conceitual">
+        <strong>Ética e escopo autorizado</strong>
+        Testes de vulnerabilidade e simulação de ataques devem ser executados exclusivamente em ambientes próprios ou expressamente autorizados por escrito, evitando qualquer teste invasivo em sistemas de terceiros ou produção sem permissão.
+      </div>
+
+      <div class="atividade-pratica">
+        <h4>Atividade Prática — Aula 3</h4>
+        <p>
+          Monte uma lista de verificação com cinco testes de segurança (incluindo casos de autenticação, autorização e validação de entrada) para uma API de tarefas ou pedidos, indicando o resultado esperado em cada teste.
+        </p>
+      </div>
+    </article>
+
+    <div class="navegacao-topo-aula">
+      <a href="index.html" class="link-voltar">&larr; Voltar ao sumário do 3º Bimestre</a>
+      <a href="#aula-1" class="link-voltar">Topo da Semana 15 &uarr;</a>
+    </div>
+
+  </main>
+
+  <footer class="rodape-principal">
+    <div class="container">
+      <p>Programação Back-End — 3º Bimestre (Semana 15) • Rafael Vainisckas Lapreza</p>
+    </div>
+  </footer>
+
+</body>
+</html>

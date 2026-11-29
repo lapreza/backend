@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Semana 20 — Arquitetura Serverless e Pagamentos</title>
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+
+  <header class="cabecalho-principal">
+    <div class="container">
+      <span class="etiqueta-disciplina">Programação Back-End • 3º Bimestre • Rafael Vainisckas Lapreza</span>
+      <h1>Semana 20 (S20): Arquitetura Serverless e Pagamentos</h1>
+      <p class="subtitulo-cabecalho">
+        Testes automatizados de segurança integrados ao fluxo de desenvolvimento, arquitetura serverless orientada a eventos e integração segura com serviços de pagamento.
+      </p>
+    </div>
+  </header>
+
+  <nav class="nav-bimestres" aria-label="Navegação por Bimestre">
+    <div class="container">
+      <ul>
+        <li><a href="../index.html">1º Bimestre</a></li>
+        <li><a href="../2b/index.html">2º Bimestre</a></li>
+        <li><a href="index.html" class="ativo">3º Bimestre</a></li>
+        <li><a href="../4b/index.html">4º Bimestre</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <main class="container">
+
+    <div class="navegacao-topo-aula">
+      <a href="index.html" class="link-voltar">&larr; Voltar ao sumário do 3º Bimestre</a>
+      <span>Módulo S20 • 3 Aulas</span>
+    </div>
+
+    <aside class="indice-rapido-aulas" aria-label="Índice das aulas da semana">
+      <span>Conteúdo desta página:</span>
+      <ul>
+        <li><a href="#aula-1">Aula 1: Testes automatizados de segurança</a></li>
+        <li><a href="#aula-2">Aula 2: Arquitetura serverless</a></li>
+        <li><a href="#aula-3">Aula 3: Integração com serviços de pagamento</a></li>
+      </ul>
+    </aside>
+
+    <!-- =========================================================
+         AULA 1
+         ========================================================= -->
+    <article id="aula-1" class="bloco-aula">
+      <header class="cabecalho-aula">
+        <span class="numero-aula">Aula 1</span>
+        <h2>Testes automatizados de segurança</h2>
+      </header>
+
+      <p>
+        Depender apenas de revisões manuais esporádicas de segurança deixa o sistema vulnerável a regressões introduzidas no dia a dia. Integrar <strong>testes automatizados de segurança</strong> ao ciclo de desenvolvimento e ao pipeline de CI/CD permite detectar falhas de autorização, exposição de segredos e dependências vulneráveis de forma contínua.
+      </p>
+
+      <h3>Camadas de automação de segurança no pipeline</h3>
+      <ul>
+        <li><strong>Detecção de segredos (<em>Secret Scanning</em>):</strong> verifica commits e arquivos antes do merge para impedir o envio acidental de chaves de API, senhas, tokens ou certificados ao repositório.</li>
+        <li><strong>Auditoria automática de dependências (SCA):</strong> executa verificações periódicas ou no pipeline (como auditorias do gerenciador de pacotes) para alertar sobre bibliotecas com falhas conhecidas.</li>
+        <li><strong>Análise estática (SAST):</strong> analisa o código-fonte em busca de padrões inseguros, como concatenação de consultas SQL, uso inseguro de desserialização ou configurações frágeis.</li>
+        <li><strong>Testes funcionais negativos de autorização:</strong> suíte de testes automatizados da própria API que garante, a cada alteração, que rotas protegidas rejeitam acesso sem token (<code>401</code>), bloqueiam perfis sem permissão (<code>403</code>) e impedem acesso a recursos de terceiros.</li>
+      </ul>
+
+      <pre><code>// Exemplo ilustrativo de teste automatizado negativo de autorização em API
+async function testarIsolamentoEntreUsuarios(clienteHttp, tokenUsuarioA, recursoDoUsuarioB) {
+  const resposta = await clienteHttp.get(`/api/pedidos/${recursoDoUsuarioB.id}`, {
+    headers: { Authorization: `Bearer ${tokenUsuarioA}` }
+  });
+
+  if (resposta.status !== 403 &amp;&amp; resposta.status !== 404) {
+    throw new Error(
+      `Falha de segurança: Usuário A conseguiu acessar recurso do Usuário B (HTTP ${resposta.status})`
+    );
+  }
+}</code></pre>
+
+      <div class="nota-conceitual">
+        <strong>Shift-Left Security</strong>
+        Trazer verificações automatizadas para o início do ciclo (no editor, nos testes locais e nos Pull Requests) reduz o custo de correção e evita que falhas triviais avancem para produção.
+      </div>
+
+      <div class="atividade-pratica">
+        <h4>Atividade Prática — Aula 1</h4>
+        <p>
+          Monte um plano de quatro verificações automatizadas de segurança para incorporar ao pipeline de uma API back-end, explicando o que cada verificação detecta e qual falha ela evita antes do deploy.
+        </p>
+      </div>
+    </article>
+
+    <!-- =========================================================
+         AULA 2
+         ========================================================= -->
+    <article id="aula-2" class="bloco-aula">
+      <header class="cabecalho-aula">
+        <span class="numero-aula">Aula 2</span>
+        <h2>Arquitetura serverless</h2>
+      </header>
+
+      <p>
+        Na <strong>arquitetura serverless</strong> (especialmente no modelo <strong>FaaS — <em>Function as a Service</em></strong>, combinado com serviços gerenciados de banco, filas e armazenamento), o provedor de nuvem gerencia o provisionamento, a manutenção e o escalonamento automático da infraestrutura subjacente, enquanto o desenvolvedor concentra-se em funções orientadas a eventos.
+      </p>
+
+      <h3>Características, benefícios e cuidados técnicos</h3>
+      <table class="tabela-tecnica">
+        <thead>
+          <tr>
+            <th>Aspecto</th>
+            <th>Como funciona no Serverless</th>
+            <th>Cuidado / Ponto de Atenção</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Execução orientada a eventos</strong></td>
+            <td>Funções são acionadas por requisições HTTP (API Gateway), mensagens em fila, uploads ou agendamentos</td>
+            <td>Funções devem ser <em>stateless</em> (sem estado local persistente entre invocações)</td>
+          </tr>
+          <tr>
+            <td><strong>Escala automática e cobrança por uso</strong></td>
+            <td>Escala rapidamente conforme a demanda e cobra pelo tempo/recursos efetivamente consumidos</td>
+            <td>Picos inesperados ou loops infinitos em eventos podem gerar aumento rápido de custo e concorrência</td>
+          </tr>
+          <tr>
+            <td><strong>Cold Start e conexões</strong></td>
+            <td>Quando uma instância ociosa é inicializada sob demanda, pode haver latência inicial (<em>cold start</em>)</td>
+            <td>Reaproveitar conexões fora do handler ou usar proxies/pools gerenciados para não esgotar conexões no banco</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <pre><code>// Exemplo ilustrativo de função serverless (handler HTTP stateless)
+export async function handler(event) {
+  try {
+    const body = JSON.parse(event.body || '{}');
+
+    if (!body.email) {
+      return {
+        statusCode: 400,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ erro: 'O campo email é obrigatório.' })
+      };
+    }
+
+    return {
+      statusCode: 200,
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ mensagem: 'Solicitação recebida com sucesso.' })
+    };
+  } catch (erro) {
+    return {
+      statusCode: 500,
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ erro: 'Erro interno ao processar requisição.' })
+    };
+  }
+}</code></pre>
+
+      <div class="nota-conceitual">
+        <strong>Serverless não significa ausência de servidores</strong>
+        Os servidores continuam existindo, mas sua administração operacional fica abstraída pelo provedor. Por outro lado, exige atenção especial a limites de tempo de execução, tamanho de pacotes, observabilidade distribuída e gerenciamento de conexões com bancos relacionais.
+      </div>
+
+      <div class="atividade-pratica">
+        <h4>Atividade Prática — Aula 2</h4>
+        <p>
+          Compare uma API hospedada em container contínuo com uma implementação em funções <em>serverless</em> para dois cenários: (a) processamento esporádico de notificações/webhooks com longos períodos ociosos e (b) serviço com tráfego intenso e constante 24 horas por dia, destacando vantagens e cuidados em cada caso.
+        </p>
+      </div>
+    </article>
+
+    <!-- =========================================================
+         AULA 3
+         ========================================================= -->
+    <article id="aula-3" class="bloco-aula">
+      <header class="cabecalho-aula">
+        <span class="numero-aula">Aula 3</span>
+        <h2>Integração com serviços de pagamento</h2>
+      </header>
+
+      <p>
+        Integrar <strong>serviços de pagamento</strong> (como gateways e processadores para cartão, Pix ou boleto) envolve lidar com transações financeiras críticas, dados altamente sensíveis e notificações assíncronas de confirmação. Qualquer falha de validação, duplicidade ou insegurança gera impacto financeiro direto.
+      </p>
+
+      <h3>Boas práticas essenciais em fluxos de pagamento</h3>
+      <ul>
+        <li><strong>Nunca trafegar ou armazenar dados brutos de cartão no próprio servidor sem necessidade:</strong> utilize SDKs/elementos tokenizados do provedor de pagamento para que o front-end envie dados sensíveis diretamente ao gateway certificado (reduzindo escopo e riscos de conformidade PCI-DSS) e o back-end opere apenas com tokens de pagamento.</li>
+        <li><strong>Cálculo de valores exclusivamente no back-end:</strong> jamais confie no valor total enviado pelo cliente; calcule preços, descontos e frete a partir dos registros do banco de dados no servidor antes de criar a cobrança.</li>
+        <li><strong>Chave de idempotência (<em>Idempotency-Key</em>):</strong> associe uma chave única a cada tentativa de pagamento para que retentativas de rede não gerem cobranças duplicadas ao cliente.</li>
+        <li><strong>Confirmação via Webhook assinado:</strong> o redirecionamento visual no navegador não basta para liberar um pedido; confirme o pagamento apenas após receber e validar a assinatura criptográfica do webhook oficial do provedor, conferindo também o valor e a moeda da transação.</li>
+      </ul>
+
+      <pre><code>// Exemplo conceitual de tratamento seguro de webhook de pagamento
+async function receberWebhookPagamento(req, res, { validarAssinaturaHmac, pagamentosService }) {
+  const assinatura = req.headers['x-assinatura-webhook'];
+  const payloadBruto = req.rawBody;
+
+  if (!validarAssinaturaHmac(payloadBruto, assinatura)) {
+    return res.status(401).json({ erro: 'Assinatura do webhook inválida.' });
+  }
+
+  const evento = JSON.parse(payloadBruto);
+
+  // Processamento idempotente pelo identificador único do evento/transação
+  await pagamentosService.processarNotificacao({
+    eventoId: evento.id,
+    transacaoId: evento.data.transacaoId,
+    status: evento.data.status,
+    valorPagoCentavos: evento.data.valorCentavos
+  });
+
+  return res.status(200).json({ recebido: true });
+}</code></pre>
+
+      <div class="nota-conceitual">
+        <strong>Estados explícitos e reconciliação</strong>
+        Modele estados claros para pedidos e pagamentos (<code>criado</code>, <code>aguardando_pagamento</code>, <code>pago</code>, <code>recusado</code>, <code>estornado</code>) e mantenha rotinas de conciliação periódica para detectar eventuais webhooks perdidos durante instabilidades.
+      </div>
+
+      <div class="atividade-pratica">
+        <h4>Atividade Prática — Aula 3</h4>
+        <p>
+          Descreva o ciclo completo de um pagamento via Pix ou cartão tokenizado em uma loja virtual — desde a criação do pedido no back-end até a confirmação por webhook — destacando como prevenir adulteração de preço, cobrança duplicada e webhooks falsificados.
+        </p>
+      </div>
+    </article>
+
+    <div class="navegacao-topo-aula">
+      <a href="index.html" class="link-voltar">&larr; Voltar ao sumário do 3º Bimestre</a>
+      <a href="#aula-1" class="link-voltar">Topo da Semana 20 &uarr;</a>
+    </div>
+
+  </main>
+
+  <footer class="rodape-principal">
+    <div class="container">
+      <p>Programação Back-End — 3º Bimestre (Semana 20) • Rafael Vainisckas Lapreza</p>
+    </div>
+  </footer>
+
+</body>
+</html>

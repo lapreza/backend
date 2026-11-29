@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Semana 27 — Utilização Avançada de Frameworks Back-End</title>
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+
+  <header class="cabecalho-principal">
+    <div class="container">
+      <span class="etiqueta-disciplina">Programação Back-End • 4º Bimestre • Rafael Vainisckas Lapreza</span>
+      <h1>Semana 27 (S27): Utilização Avançada de Frameworks Back-End</h1>
+      <p class="subtitulo-cabecalho">
+        Desenvolvimento empresarial estruturado com Spring Boot, criação de APIs leves e modulares com Flask e estratégias de integração entre microsserviços.
+      </p>
+    </div>
+  </header>
+
+  <nav class="nav-bimestres" aria-label="Navegação por Bimestre">
+    <div class="container">
+      <ul>
+        <li><a href="../index.html">1º Bimestre</a></li>
+        <li><a href="../2b/index.html">2º Bimestre</a></li>
+        <li><a href="../3b/index.html">3º Bimestre</a></li>
+        <li><a href="index.html" class="ativo">4º Bimestre</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <main class="container">
+
+    <div class="navegacao-topo-aula">
+      <a href="index.html" class="link-voltar">&larr; Voltar ao sumário do 4º Bimestre</a>
+      <span>Módulo S27 • 3 Aulas</span>
+    </div>
+
+    <aside class="indice-rapido-aulas" aria-label="Índice das aulas da semana">
+      <span>Conteúdo desta página:</span>
+      <ul>
+        <li><a href="#aula-1">Aula 1: Desenvolvimento com Spring Boot</a></li>
+        <li><a href="#aula-2">Aula 2: Desenvolvimento com Flask</a></li>
+        <li><a href="#aula-3">Aula 3: Integração de microsserviços</a></li>
+      </ul>
+    </aside>
+
+    <!-- =========================================================
+         AULA 1
+         ========================================================= -->
+    <article id="aula-1" class="bloco-aula">
+      <header class="cabecalho-aula">
+        <span class="numero-aula">Aula 1</span>
+        <h2>Desenvolvimento com Spring Boot</h2>
+      </header>
+
+      <p>
+        O <strong>Spring Boot</strong> é um framework do ecossistema Java que acelera a criação de aplicações corporativas e APIs REST prontas para produção por meio de <strong>autoconfiguração</strong>, <strong>injeção de dependências</strong>, servidores embutidos e separação nítida entre camadas de apresentação, negócio e persistência.
+      </p>
+
+      <h3>Arquitetura em camadas e recursos principais</h3>
+      <ul>
+        <li><strong>Controladores REST (<code>@RestController</code>):</strong> recebem requisições HTTP, aplicam validação declarativa de entrada (<code>@Valid</code> com Bean Validation) e delegam o processamento para a camada de serviço, retornando DTOs e códigos HTTP adequados (<code>ResponseEntity</code>).</li>
+        <li><strong>Camada de Serviço (<code>@Service</code>):</strong> concentra as regras de negócio e o controle transacional (<code>@Transactional</code>), evitando acoplar lógica de domínio aos detalhes da web ou do banco.</li>
+        <li><strong>Repositórios (Spring Data JPA):</strong> abstraem consultas e persistência com interfaces tipadas, reduzindo código repetitivo de acesso a dados.</li>
+        <li><strong>Tratamento global de exceções (<code>@RestControllerAdvice</code>):</strong> intercepta erros de validação e regras de domínio para devolver respostas estruturadas sem vazar stack traces.</li>
+      </ul>
+
+      <pre><code>// Exemplo ilustrativo de Controller REST e DTO validado em Spring Boot
+package br.com.exemplo.pedidos.api;
+
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Positive;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+record NovoItemRequest(
+    @NotBlank(message = "Código do produto é obrigatório") String codigoProduto,
+    @Positive(message = "Quantidade deve ser maior que zero") int quantidade
+) {}
+
+@RestController
+@RequestMapping("/api/v1/itens")
+public class ItemPedidoController {
+
+    private final ItemPedidoService service;
+
+    public ItemPedidoController(ItemPedidoService service) {
+        this.service = service;
+    }
+
+    @PostMapping
+    public ResponseEntity&lt;ItemPedidoResponse&gt; adicionar(@Valid @RequestBody NovoItemRequest req) {
+        ItemPedidoResponse criado = service.registrarItem(req);
+        return ResponseEntity.status(HttpStatus.CREATED).body(criado);
+    }
+}</code></pre>
+
+      <div class="nota-conceitual">
+        <strong>Prefira injeção de dependência via construtor</strong>
+        Injetar dependências pelo construtor torna os componentes imutáveis, explícitos quanto aos seus colaboradores e fáceis de testar unitariamente sem depender do contêiner completo do Spring.
+      </div>
+
+      <div class="atividade-pratica">
+        <h4>Atividade Prática — Aula 1</h4>
+        <p>
+          Projete a estrutura de classes (<code>Controller</code>, <code>Service</code>, <code>Repository</code> e DTOs de entrada/saída) em Spring Boot para o cadastro e consulta de clientes, explicando o papel de <code>@Valid</code>, <code>@Transactional</code> e <code>@RestControllerAdvice</code>.
+        </p>
+      </div>
+    </article>
+
+    <!-- =========================================================
+         AULA 2
+         ========================================================= -->
+    <article id="aula-2" class="bloco-aula">
+      <header class="cabecalho-aula">
+        <span class="numero-aula">Aula 2</span>
+        <h2>Desenvolvimento com Flask</h2>
+      </header>
+
+      <p>
+        O <strong>Flask</strong> é um microframework Python leve e extensível baseado em WSGI (Werkzeug e Jinja), ideal para construir APIs enxutas, microsserviços focalizados e serviços de integração em que a equipe deseja controle explícito sobre extensões, serialização e estrutura de pacotes.
+      </p>
+
+      <h3>Organização escalável: Application Factory e Blueprints</h3>
+      <table class="tabela-tecnica">
+        <thead>
+          <tr>
+            <th>Conceito / Padrão</th>
+            <th>Finalidade no Flask</th>
+            <th>Benefício em Produção</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Application Factory (<code>create_app()</code>)</strong></td>
+            <td>Função que instancia e configura o objeto <code>Flask</code> sob demanda com parâmetros por ambiente</td>
+            <td>Permite criar instâncias isoladas para desenvolvimento, testes automatizados e produção</td>
+          </tr>
+          <tr>
+            <td><strong>Blueprints</strong></td>
+            <td>Agrupa rotas, hooks e manipuladores de erro por domínio funcional (ex.: <code>auth</code>, <code>pagamentos</code>)</td>
+            <td>Evita arquivos monolíticos gigantes e facilita a manutenção modular</td>
+          </tr>
+          <tr>
+            <td><strong>Servidor WSGI de Produção</strong></td>
+            <td>Executa a aplicação Flask sob processos gerenciados (ex.: Gunicorn ou uWSGI)</td>
+            <td>Substitui o servidor embutido de desenvolvimento, oferecendo concorrência e estabilidade</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <pre><code># Exemplo de estrutura modular com Blueprint e Application Factory em Flask
+from flask import Blueprint, Flask, jsonify, request
+
+saude_bp = Blueprint("saude", __name__, url_prefix="/api/v1")
+
+@saude_bp.get("/status")
+def verificar_status():
+    return jsonify({"servico": "api-flask", "status": "operacional"}), 200
+
+@saude_bp.post("/mensagens")
+def criar_mensagem():
+    dados = request.get_json(silent=True) or {}
+    texto = str(dados.get("texto", "")).strip()
+    if len(texto) &lt; 3:
+        return jsonify({"erro": "O campo texto deve possuir ao menos 3 caracteres."}), 400
+    return jsonify({"mensagem": texto, "recebida": True}), 201
+
+def create_app():
+    app = Flask(__name__)
+    app.register_blueprint(saude_bp)
+    return app</code></pre>
+
+      <div class="nota-conceitual">
+        <strong>Nunca use <code>flask run</code> com modo debug em produção</strong>
+        O servidor integrado do Flask destina-se apenas ao desenvolvimento local. Em produção, desative <code>DEBUG</code> e sirva a aplicação por meio de um servidor WSGI robusto (como Gunicorn) atrás de um proxy reverso.
+      </div>
+
+      <div class="atividade-pratica">
+        <h4>Atividade Prática — Aula 2</h4>
+        <p>
+          Compare o uso de Spring Boot e Flask considerando tipagem, convenções embutidas, curva de configuração e tamanho da equipe, e escreva um pequeno <code>Blueprint</code> Flask com rotas <code>GET</code> e <code>POST</code> para registro de chamados técnicos.
+        </p>
+      </div>
+    </article>
+
+    <!-- =========================================================
+         AULA 3
+         ========================================================= -->
+    <article id="aula-3" class="bloco-aula">
+      <header class="cabecalho-aula">
+        <span class="numero-aula">Aula 3</span>
+        <h2>Integração de microsserviços</h2>
+      </header>
+
+      <p>
+        Em ambientes compostos por múltiplos serviços independentes — muitas vezes escritos em stacks distintas, como Spring Boot para o núcleo transacional e Flask ou Node.js para serviços auxiliares — a <strong>integração entre microsserviços</strong> exige escolhas conscientes entre comunicação síncrona, mensageria assíncrona, contratos explícitos e resiliência a falhas de rede.
+      </p>
+
+      <h3>Padrões de comunicação, contratos e resiliência</h3>
+      <ul>
+        <li><strong>Comunicação síncrona (REST/HTTP ou gRPC):</strong> indicada quando o chamador precisa de resposta imediata para prosseguir; exige <em>timeouts</em> curtos, <em>retries</em> com backoff exponencial e <em>circuit breaker</em> para impedir efeito dominó.</li>
+        <li><strong>Comunicação assíncrona orientada a eventos (Filas / Brokers):</strong> desacopla produtor e consumidor por meio de mensagens/eventos (ex.: <code>PedidoConfirmado</code>), absorvendo picos de carga e exigindo consumidores idempotentes.</li>
+        <li><strong>API Gateway e BFF (<em>Backend for Frontend</em>):</strong> centralizam autenticação, roteamento, rate limiting e agregação de respostas para clientes externos sem expor a topologia interna de rede.</li>
+        <li><strong>Contratos versionados e compatibilidade retroativa:</strong> evolua payloads adicionando campos opcionais antes de remover campos antigos, garantindo que serviços possam ser implantados de forma independente.</li>
+      </ul>
+
+      <pre><code>// Exemplo conceitual de evento padronizado publicado entre microsserviços
+{
+  "eventId": "evt-9f31c2a0-48b1-4e90-9a12-77d1e840b110",
+  "eventType": "pedido.aprovado.v1",
+  "occurredAt": "2026-11-28T21:30:00Z",
+  "correlationId": "req-7c21a90e-11b4-4d88-8c19-302a9f102211",
+  "payload": {
+    "pedidoId": "PED-2026-00481",
+    "clienteId": "CLI-9081",
+    "valorTotalCentavos": 18990
+  }
+}</code></pre>
+
+      <div class="nota-conceitual">
+        <strong>Evite acoplamento temporal em cadeias longas</strong>
+        Encadear quatro ou cinco chamadas HTTP síncronas em sequência multiplica a latência e reduz a disponibilidade combinada do fluxo; sempre que possível, mova etapas posteriores (notificações, faturamento, relatórios) para eventos assíncronos.
+      </div>
+
+      <div class="atividade-pratica">
+        <h4>Atividade Prática — Aula 3</h4>
+        <p>
+          Considere um fluxo composto pelos serviços <em>Pedidos</em> (Spring Boot), <em>Estoque</em> e <em>Notificações</em> (Flask). Defina quais etapas devem ocorrer de forma síncrona e quais devem usar eventos assíncronos, justificando o papel de <code>eventId</code> (idempotência) e <code>correlationId</code> (rastreabilidade).
+        </p>
+      </div>
+    </article>
+
+    <div class="navegacao-topo-aula">
+      <a href="index.html" class="link-voltar">&larr; Voltar ao sumário do 4º Bimestre</a>
+      <a href="#aula-1" class="link-voltar">Topo da Semana 27 &uarr;</a>
+    </div>
+
+  </main>
+
+  <footer class="rodape-principal">
+    <div class="container">
+      <p>Programação Back-End — 4º Bimestre (Semana 27) • Rafael Vainisckas Lapreza</p>
+    </div>
+  </footer>
+
+</body>
+</html>

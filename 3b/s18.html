@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Semana 18 — Desenvolvimento de Microsserviços e Mensageria</title>
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+
+  <header class="cabecalho-principal">
+    <div class="container">
+      <span class="etiqueta-disciplina">Programação Back-End • 3º Bimestre • Rafael Vainisckas Lapreza</span>
+      <h1>Semana 18 (S18): Desenvolvimento de Microsserviços e Mensageria</h1>
+      <p class="subtitulo-cabecalho">
+        Projeto e desenvolvimento de microsserviços independentes, comunicação assíncrona com mensageria e filas e automação de tarefas no back-end.
+      </p>
+    </div>
+  </header>
+
+  <nav class="nav-bimestres" aria-label="Navegação por Bimestre">
+    <div class="container">
+      <ul>
+        <li><a href="../index.html">1º Bimestre</a></li>
+        <li><a href="../2b/index.html">2º Bimestre</a></li>
+        <li><a href="index.html" class="ativo">3º Bimestre</a></li>
+        <li><a href="../4b/index.html">4º Bimestre</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <main class="container">
+
+    <div class="navegacao-topo-aula">
+      <a href="index.html" class="link-voltar">&larr; Voltar ao sumário do 3º Bimestre</a>
+      <span>Módulo S18 • 3 Aulas</span>
+    </div>
+
+    <aside class="indice-rapido-aulas" aria-label="Índice das aulas da semana">
+      <span>Conteúdo desta página:</span>
+      <ul>
+        <li><a href="#aula-1">Aula 1: Desenvolvimento de microsserviços</a></li>
+        <li><a href="#aula-2">Aula 2: Mensageria e filas</a></li>
+        <li><a href="#aula-3">Aula 3: Automação de tarefas</a></li>
+      </ul>
+    </aside>
+
+    <!-- =========================================================
+         AULA 1
+         ========================================================= -->
+    <article id="aula-1" class="bloco-aula">
+      <header class="cabecalho-aula">
+        <span class="numero-aula">Aula 1</span>
+        <h2>Desenvolvimento de microsserviços</h2>
+      </header>
+
+      <p>
+        Desenvolver <strong>microsserviços</strong> consiste em estruturar partes de um sistema em serviços independentes, organizados em torno de capacidades de negócio bem delimitadas, com implantação autônoma e responsabilidade clara sobre seus próprios dados e contratos de comunicação.
+      </p>
+
+      <h3>Limites de domínio, independência de dados e contratos</h3>
+      <ul>
+        <li><strong>Delimitação por domínio (<em>Bounded Context</em>):</strong> cada serviço deve agrupar responsabilidades coesas (por exemplo, catálogo, pedidos, pagamentos ou notificações) em vez de ser fatiado apenas por camada técnica.</li>
+        <li><strong>Banco de dados por serviço:</strong> cada microsserviço gerencia o próprio esquema ou armazenamento de dados; outros serviços acessam informações por APIs ou eventos, evitando acoplamento direto no banco alheio.</li>
+        <li><strong>Contratos versionados e observáveis:</strong> defina claramente esquemas de entrada/saída, versionamento de rotas/eventos, endpoints de saúde (<code>/health</code>) e variáveis de ambiente independentes.</li>
+        <li><strong>Acoplamento distribuído tem custo:</strong> dividir em microsserviços introduz latência de rede, falhas parciais, necessidade de rastreamento distribuído e maior complexidade operacional; só vale a pena quando os ganhos superam esse custo.</li>
+      </ul>
+
+      <pre><code>// Exemplo de estrutura modular interna de um microsserviço (ex.: servico-pedidos)
+servico-pedidos/
+├── src/
+│   ├── config/          # Variáveis de ambiente e conexões
+│   ├── controllers/     # Camada HTTP (recebe requisição, valida e responde)
+│   ├── services/        # Regras de negócio e coordenação do domínio
+│   ├── repositories/    # Acesso aos dados próprios do serviço
+│   ├── messaging/       # Publicação e consumo de eventos/filas
+│   └── routes/          # Definição de rotas e contratos da API
+└── Dockerfile</code></pre>
+
+      <div class="nota-conceitual">
+        <strong>Evite o "monolito distribuído"</strong>
+        Se vários microsserviços exigem deploy sempre juntos, compartilham o mesmo banco ou dependem de cadeias longas de chamadas síncronas encadeadas, o sistema acumula a complexidade da rede sem obter independência real.
+      </div>
+
+      <div class="atividade-pratica">
+        <h4>Atividade Prática — Aula 1</h4>
+        <p>
+          Escolha um sistema de comércio eletrônico ou gestão acadêmica e proponha como separá-lo em três microsserviços com responsabilidades e dados próprios. Explique qual seria o risco de dois serviços acessarem diretamente a mesma tabela de banco de dados.
+        </p>
+      </div>
+    </article>
+
+    <!-- =========================================================
+         AULA 2
+         ========================================================= -->
+    <article id="aula-2" class="bloco-aula">
+      <header class="cabecalho-aula">
+        <span class="numero-aula">Aula 2</span>
+        <h2>Mensageria e filas</h2>
+      </header>
+
+      <p>
+        A comunicação síncrona entre serviços nem sempre é o melhor caminho quando uma operação envolve processamento demorado, picos de demanda ou múltiplos assinantes reagindo a um acontecimento. A <strong>mensageria e as filas</strong> permitem que serviços troquem mensagens de forma assíncrona e desacoplada.
+      </p>
+
+      <h3>Padrões de fila, publicação/assinatura e confiabilidade</h3>
+      <table class="tabela-tecnica">
+        <thead>
+          <tr>
+            <th>Conceito</th>
+            <th>Comportamento</th>
+            <th>Aplicação prática</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Fila de trabalho (<em>Work Queue</em>)</strong></td>
+            <td>Mensagens entram na fila e são processadas por consumidores disponíveis, distribuindo carga entre instâncias</td>
+            <td>Redimensionamento de imagens, geração de relatórios, envio de notificações em lote</td>
+          </tr>
+          <tr>
+            <td><strong>Publicação / Assinatura (<em>Pub/Sub</em>)</strong></td>
+            <td>Um evento emitido é entregue aos consumidores/tópicos interessados naquele fato do domínio</td>
+            <td>Evento <code>matricula.confirmada</code> disparando emissão de acesso, e-mail e registro de auditoria</td>
+          </tr>
+          <tr>
+            <td><strong>Idempotência e DLQ</strong></td>
+            <td>Consumidor tolera reentregas sem duplicar efeitos e envia mensagens com falha persistente para uma <em>Dead Letter Queue</em></td>
+            <td>Evitar cobrança ou envio duplicado e isolar mensagens malformadas para inspeção</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <pre><code>// Exemplo conceitual de consumidor de fila com idempotência e confirmação explícita
+async function consumirMensagem(mensagem, { processarNegocio, controleIdempotencia, ack, nack }) {
+  const { messageId, payload } = mensagem;
+
+  try {
+    if (await controleIdempotencia.jaProcessada(messageId)) {
+      await ack(mensagem);
+      return;
+    }
+
+    await processarNegocio(payload);
+    await controleIdempotencia.marcarProcessada(messageId);
+    await ack(mensagem);
+  } catch (erro) {
+    // Rejeita para nova tentativa ou envio à DLQ conforme política da fila
+    await nack(mensagem, erro);
+  }
+}</code></pre>
+
+      <div class="nota-conceitual">
+        <strong>Separe o serviço web do worker quando necessário</strong>
+        Processos dedicados a consumir filas (<em>workers</em>) podem escalar de forma independente das rotas HTTP que atendem usuários em tempo real.
+      </div>
+
+      <div class="atividade-pratica">
+        <h4>Atividade Prática — Aula 2</h4>
+        <p>
+          Descreva como uma fila desacopla o recebimento de uma requisição de cadastro/pedido do processamento de tarefas secundárias, explicando por que o consumidor deve ser idempotente e o papel de uma <em>Dead Letter Queue</em> (DLQ).
+        </p>
+      </div>
+    </article>
+
+    <!-- =========================================================
+         AULA 3
+         ========================================================= -->
+    <article id="aula-3" class="bloco-aula">
+      <header class="cabecalho-aula">
+        <span class="numero-aula">Aula 3</span>
+        <h2>Automação de tarefas</h2>
+      </header>
+
+      <p>
+        Rotinas repetitivas ou agendadas — como limpeza de registros temporários, consolidação de relatórios, sincronização periódica de dados, expiração de tokens/reservas ou disparos programados — fazem parte do dia a dia do back-end. <strong>Automatizar tarefas</strong> reduz trabalho manual repetitivo e padroniza rotinas operacionais.
+      </p>
+
+      <h3>Agendamento (cron/schedulers), jobs em background e boas práticas</h3>
+      <ul>
+        <li><strong>Tarefas agendadas (<em>Scheduled Jobs</em> / <em>Cron</em>):</strong> executam em horários ou intervalos definidos (ex.: diariamente às 02:00 ou a cada 15 minutos).</li>
+        <li><strong>Jobs sob demanda em segundo plano:</strong> disparados por eventos ou ações do usuário para rodar fora do ciclo imediato da requisição HTTP.</li>
+        <li><strong>Evite execução duplicada em múltiplas instâncias:</strong> se houver três réplicas da aplicação rodando ao mesmo tempo, um agendador embutido em todas pode disparar a mesma tarefa três vezes simultaneamente; use coordenação centralizada, lock distribuído ou agendador dedicado.</li>
+        <li><strong>Observabilidade e encerramento gracioso:</strong> registre início, duração, sucesso/erro e volume processado de cada execução, e garanta que o processo finalize tarefas em andamento ao receber sinal de parada (<em>graceful shutdown</em>).</li>
+      </ul>
+
+      <pre><code>// Exemplo de tarefa agendada com proteção contra sobreposição de execuções
+let emExecucao = false;
+
+async function executarRotinaLimpeza() {
+  if (emExecucao) {
+    console.warn('Rotina de limpeza ignorada: execução anterior ainda em andamento.');
+    return;
+  }
+
+  emExecucao = true;
+  const inicio = Date.now();
+
+  try {
+    // Lógica da tarefa (ex.: remover sessões expiradas)
+    console.log('Rotina de limpeza concluída em', Date.now() - inicio, 'ms');
+  } catch (erro) {
+    console.error('Erro na rotina de limpeza:', erro.message);
+  } finally {
+    emExecucao = false;
+  }
+}</code></pre>
+
+      <div class="nota-conceitual">
+        <strong>Tarefas automatizadas também precisam de limites e falhas visíveis</strong>
+        Uma tarefa silenciosa que falha todo dia sem gerar log ou alerta pode passar despercebida por semanas. Sempre monitore resultados, defina timeouts e trate exceções sem derrubar o processo indevidamente.
+      </div>
+
+      <div class="atividade-pratica">
+        <h4>Atividade Prática — Aula 3</h4>
+        <p>
+          Escolha uma tarefa recorrente de back-end (como expirar reservas não pagas ou gerar resumo diário) e descreva: (a) frequência ou gatilho de execução, (b) como evitar execuções concorrentes/duplicadas e (c) quais informações de log você registraria a cada rodada.
+        </p>
+      </div>
+    </article>
+
+    <div class="navegacao-topo-aula">
+      <a href="index.html" class="link-voltar">&larr; Voltar ao sumário do 3º Bimestre</a>
+      <a href="#aula-1" class="link-voltar">Topo da Semana 18 &uarr;</a>
+    </div>
+
+  </main>
+
+  <footer class="rodape-principal">
+    <div class="container">
+      <p>Programação Back-End — 3º Bimestre (Semana 18) • Rafael Vainisckas Lapreza</p>
+    </div>
+  </footer>
+
+</body>
+</html>

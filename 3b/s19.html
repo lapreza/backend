@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Semana 19 — Servidores Web Avançados</title>
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+
+  <header class="cabecalho-principal">
+    <div class="container">
+      <span class="etiqueta-disciplina">Programação Back-End • 3º Bimestre • Rafael Vainisckas Lapreza</span>
+      <h1>Semana 19 (S19): Servidores Web Avançados</h1>
+      <p class="subtitulo-cabecalho">
+        Automação de testes e deploys com pipelines de CI/CD, implementação avançada de servidores web e práticas de segurança em banco de dados.
+      </p>
+    </div>
+  </header>
+
+  <nav class="nav-bimestres" aria-label="Navegação por Bimestre">
+    <div class="container">
+      <ul>
+        <li><a href="../index.html">1º Bimestre</a></li>
+        <li><a href="../2b/index.html">2º Bimestre</a></li>
+        <li><a href="index.html" class="ativo">3º Bimestre</a></li>
+        <li><a href="../4b/index.html">4º Bimestre</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <main class="container">
+
+    <div class="navegacao-topo-aula">
+      <a href="index.html" class="link-voltar">&larr; Voltar ao sumário do 3º Bimestre</a>
+      <span>Módulo S19 • 3 Aulas</span>
+    </div>
+
+    <aside class="indice-rapido-aulas" aria-label="Índice das aulas da semana">
+      <span>Conteúdo desta página:</span>
+      <ul>
+        <li><a href="#aula-1">Aula 1: Integração contínua e deploy contínuo (CI/CD)</a></li>
+        <li><a href="#aula-2">Aula 2: Implementação de servidores web</a></li>
+        <li><a href="#aula-3">Aula 3: Segurança em banco de dados</a></li>
+      </ul>
+    </aside>
+
+    <!-- =========================================================
+         AULA 1
+         ========================================================= -->
+    <article id="aula-1" class="bloco-aula">
+      <header class="cabecalho-aula">
+        <span class="numero-aula">Aula 1</span>
+        <h2>Integração contínua e deploy contínuo (CI/CD)</h2>
+      </header>
+
+      <p>
+        Em ambientes de produção, automatizar validações e publicações reduz erros humanos e acelera entregas com segurança. Um pipeline maduro de <strong>CI/CD</strong> garante que toda alteração passe por verificações objetivas antes de chegar aos usuários e que o deploy ocorra de forma rastreável e reversível.
+      </p>
+
+      <h3>Portões de qualidade, migrações e estratégias de deploy</h3>
+      <ul>
+        <li><strong>Validação automática antes do merge:</strong> lint, análise estática, testes unitários/de integração e build da imagem/artefato devem bloquear mudanças quebradas automaticamente.</li>
+        <li><strong>Migrações de banco compatíveis:</strong> alterações de esquema devem ser versionadas e planejadas para não quebrar a versão anterior da aplicação durante transições (estratégias <em>expand and contract</em> quando necessário).</li>
+        <li><strong>Estratégias de entrega e rollback:</strong> deploys progressivos (como <em>rolling</em>, <em>blue/green</em> ou <em>canary</em>) e capacidade de voltar rapidamente a uma versão íntegra reduzem o impacto de eventuais regressões.</li>
+        <li><strong>Segregação de ambientes e segredos:</strong> ambientes de desenvolvimento, homologação e produção devem ter configurações e credenciais isoladas, injetadas de forma segura no pipeline e no runtime.</li>
+      </ul>
+
+      <pre><code># Exemplo conceitual de estágios em pipeline CI/CD
+estagios:
+  - lint_e_testes:
+      executa: verificacoes estaticas + testes automatizados
+      bloqueia_se_falhar: true
+  - build_artefato:
+      gera: imagem imutavel taggeada com commit/versao
+  - deploy_homologacao:
+      valida: health check + smoke tests pos-deploy
+  - deploy_producao:
+      estrategia: rollout controlado com plano de rollback</code></pre>
+
+      <div class="nota-conceitual">
+        <strong>Artefato único testado e promovido</strong>
+        Evite recompilar ou reconstruir o código separadamente em cada ambiente sem garantia de identidade: construa e teste um artefato imutável e promova a mesma versão testada pelos ambientes.
+      </div>
+
+      <div class="atividade-pratica">
+        <h4>Atividade Prática — Aula 1</h4>
+        <p>
+          Desenhe um pipeline de CI/CD para uma aplicação back-end com banco relacional, explicando quais verificações bloqueiam o avanço, como lidar com migrações de banco sem derrubar o serviço e qual critério adotaria para acionar um rollback.
+        </p>
+      </div>
+    </article>
+
+    <!-- =========================================================
+         AULA 2
+         ========================================================= -->
+    <article id="aula-2" class="bloco-aula">
+      <header class="cabecalho-aula">
+        <span class="numero-aula">Aula 2</span>
+        <h2>Implementação de servidores web</h2>
+      </header>
+
+      <p>
+        Implementar um servidor web para produção exige ir além de subir a aplicação em uma porta local. Envolve configurar proxy reverso, balanceamento de carga, TLS, compressão, limites de requisição, <em>health checks</em> e encerramento gracioso para manter estabilidade sob carga contínua.
+      </p>
+
+      <h3>Recursos essenciais de um servidor web em produção</h3>
+      <table class="tabela-tecnica">
+        <thead>
+          <tr>
+            <th>Recurso / Configuração</th>
+            <th>Finalidade</th>
+            <th>Impacto Operacional</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Proxy reverso e upstream</strong></td>
+            <td>Encaminha requisições entre clientes e uma ou mais instâncias da aplicação back-end</td>
+            <td>Permite escalar instâncias, isolar portas internas e centralizar roteamento</td>
+          </tr>
+          <tr>
+            <td><strong>TLS / HTTPS e HSTS</strong></td>
+            <td>Criptografa o tráfego em trânsito e exige conexões seguras</td>
+            <td>Protege credenciais, tokens e payloads contra interceptação ou adulteração</td>
+          </tr>
+          <tr>
+            <td><strong>Limites de tamanho e timeouts</strong></td>
+            <td>Define tamanho máximo de corpo/upload e tempos máximos de leitura, conexão e resposta</td>
+            <td>Previne payloads abusivos e conexões lentas esgotando recursos do servidor</td>
+          </tr>
+          <tr>
+            <td><strong>Graceful shutdown e health check</strong></td>
+            <td>Permite drenar requisições ativas ao reiniciar e verificar prontidão da instância</td>
+            <td>Evita cortes abruptos de requisições em andamento durante deploys ou restarts</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <pre><code>// Exemplo de encerramento gracioso (graceful shutdown) em servidor back-end
+async function encerrarComSeguranca(sinal, servidorHttp, fecharRecursos) {
+  console.warn(`Sinal ${sinal} recebido. Iniciando encerramento gracioso...`);
+
+  servidorHttp.close(async (erroServidor) =&gt; {
+    if (erroServidor) {
+      console.error('Erro ao fechar servidor HTTP:', erroServidor);
+      process.exit(1);
+    }
+
+    try {
+      await fecharRecursos();
+      console.log('Recursos liberados com sucesso. Encerrando processo.');
+      process.exit(0);
+    } catch (erroRecursos) {
+      console.error('Erro ao liberar recursos:', erroRecursos);
+      process.exit(1);
+    }
+  });
+}</code></pre>
+
+      <div class="nota-conceitual">
+        <strong>Separe liveness de readiness em health checks</strong>
+        Um endpoint simples pode indicar que o processo está vivo, enquanto a prontidão para receber tráfego avalia se dependências essenciais estão acessíveis, evitando direcionar usuários para uma instância ainda inicializando.
+      </div>
+
+      <div class="atividade-pratica">
+        <h4>Atividade Prática — Aula 2</h4>
+        <p>
+          Explique o que ocorre durante um deploy ou reinicialização quando uma aplicação não implementa <em>graceful shutdown</em>, e liste três configurações de servidor web/proxy reverso importantes para proteger a estabilidade da API.
+        </p>
+      </div>
+    </article>
+
+    <!-- =========================================================
+         AULA 3
+         ========================================================= -->
+    <article id="aula-3" class="bloco-aula">
+      <header class="cabecalho-aula">
+        <span class="numero-aula">Aula 3</span>
+        <h2>Segurança em banco de dados</h2>
+      </header>
+
+      <p>
+        O banco de dados concentra os ativos mais valiosos da aplicação: cadastros, credenciais, transações, históricos e informações sensíveis. A <strong>segurança em banco de dados</strong> combina privilégios mínimos, consultas seguras, proteção de dados em trânsito e em repouso, backups testados e auditoria.
+      </p>
+
+      <h3>Princípios de proteção da camada de dados</h3>
+      <ul>
+        <li><strong>Princípio do menor privilégio:</strong> a conta de aplicação não deve usar superusuário (<code>root</code> / <code>postgres</code>) nem ter permissão irrestrita de DDL (<code>DROP</code>, <code>ALTER</code>, criação de usuários) em tempo de execução; conceda apenas os privilégios estritamente necessários nas tabelas usadas pela aplicação.</li>
+        <li><strong>Isolamento de rede e criptografia:</strong> mantenha o banco inacessível diretamente da internet pública (restrito à rede privada/VPC ou firewall adequado), exija conexões criptografadas (TLS/SSL) e proteja dados sensíveis em repouso e segredos de conexão.</li>
+        <li><strong>Prevenção de SQL Injection e exposição de dados:</strong> utilize consultas parametrizadas ou camadas seguras equivalentes e evite retornar colunas sensíveis (como hashes de senha, tokens ou dados pessoais desnecessários) nas consultas da API.</li>
+        <li><strong>Backups automatizados e teste de restauração:</strong> mantenha backups periódicos, criptografados e fora do mesmo ponto de falha, testando periodicamente a restauração para garantir que o plano de recuperação funciona de fato.</li>
+      </ul>
+
+      <pre><code>-- Exemplo conceitual de usuário de aplicação com privilégios restritos (PostgreSQL / SQL)
+CREATE ROLE app_back_user LOGIN PASSWORD 'senha_forte_via_cofre';
+
+REVOKE ALL ON SCHEMA public FROM PUBLIC;
+GRANT USAGE ON SCHEMA public TO app_back_user;
+
+GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE clientes, pedidos, itens_pedido TO app_back_user;
+GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO app_back_user;</code></pre>
+
+      <div class="nota-conceitual">
+        <strong>Backup sem teste de restauração é apenas uma suposição</strong>
+        Um arquivo de backup corrompido, incompleto ou sem permissão de restauração só é descoberto na hora do incidente se não houver rotinas periódicas de validação e restore em ambiente isolado.
+      </div>
+
+      <div class="atividade-pratica">
+        <h4>Atividade Prática — Aula 3</h4>
+        <p>
+          Descreva por que rodar a aplicação conectada ao banco com usuário administrativo/superusuário é um risco de segurança, enumere três medidas de proteção para o banco de dados em produção e explique por que testar backups é indispensável.
+        </p>
+      </div>
+    </article>
+
+    <div class="navegacao-topo-aula">
+      <a href="index.html" class="link-voltar">&larr; Voltar ao sumário do 3º Bimestre</a>
+      <a href="#aula-1" class="link-voltar">Topo da Semana 19 &uarr;</a>
+    </div>
+
+  </main>
+
+  <footer class="rodape-principal">
+    <div class="container">
+      <p>Programação Back-End — 3º Bimestre (Semana 19) • Rafael Vainisckas Lapreza</p>
+    </div>
+  </footer>
+
+</body>
+</html>

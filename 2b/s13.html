@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Semana 13 — TDD e Testes Automatizados</title>
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+
+  <header class="cabecalho-principal">
+    <div class="container">
+      <span class="etiqueta-disciplina">Programação Back-End • 2º Bimestre • Rafael Vainisckas Lapreza</span>
+      <h1>Semana 13 (S13): TDD e Testes Automatizados</h1>
+      <p class="subtitulo-cabecalho">
+        Ciclo do Test-Driven Development (TDD), testes de integração entre camadas e serviços e testes de performance e carga.
+      </p>
+    </div>
+  </header>
+
+  <nav class="nav-bimestres" aria-label="Navegação por Bimestre">
+    <div class="container">
+      <ul>
+        <li><a href="../index.html">1º Bimestre</a></li>
+        <li><a href="index.html" class="ativo">2º Bimestre</a></li>
+        <li><a href="../3b/index.html">3º Bimestre</a></li>
+        <li><a href="../4b/index.html">4º Bimestre</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <main class="container">
+
+    <div class="navegacao-topo-aula">
+      <a href="index.html" class="link-voltar">&larr; Voltar ao sumário do 2º Bimestre</a>
+      <span>Módulo S13 • 3 Aulas</span>
+    </div>
+
+    <aside class="indice-rapido-aulas" aria-label="Índice das aulas da semana">
+      <span>Conteúdo desta página:</span>
+      <ul>
+        <li><a href="#aula-1">Aula 1: Introdução ao TDD</a></li>
+        <li><a href="#aula-2">Aula 2: Testes de integração</a></li>
+        <li><a href="#aula-3">Aula 3: Testes de performance</a></li>
+      </ul>
+    </aside>
+
+    <!-- =========================================================
+         AULA 1
+         ========================================================= -->
+    <article id="aula-1" class="bloco-aula">
+      <header class="cabecalho-aula">
+        <span class="numero-aula">Aula 1</span>
+        <h2>Introdução ao TDD</h2>
+      </header>
+
+      <p>
+        <strong>TDD (<em>Test-Driven Development</em> — Desenvolvimento Orientado a Testes)</strong> é uma prática de engenharia de software em que os testes automatizados são escritos antes do código de produção correspondente. Em vez de codificar toda uma funcionalidade e só depois tentar testá-la manualmente, o desenvolvedor especifica o comportamento esperado em pequenos passos verificáveis.
+      </p>
+
+      <h3>O ciclo Red-Green-Refactor</h3>
+      <ol>
+        <li><strong>Red (Falhar):</strong> escreva um teste pequeno e claro para um comportamento ou regra ainda não implementada; execute a suíte e confirme que o teste falha pelo motivo esperado (provando que o teste de fato verifica algo).</li>
+        <li><strong>Green (Passar):</strong> escreva a implementação mínima e direta necessária para fazer o teste passar, sem antecipar complexidade desnecessária.</li>
+        <li><strong>Refactor (Refatorar):</strong> com a rede de segurança dos testes passando, melhore a legibilidade, elimine duplicações e organize a estrutura do código mantendo o comportamento intacto.</li>
+      </ol>
+
+      <pre><code>// Exemplo ilustrativo de teste unitário para regra de cálculo de desconto
+function calcularPrecoFinal(valorBase, percentualDesconto) {
+  if (valorBase &lt; 0) {
+    throw new Error('Valor base não pode ser negativo');
+  }
+  const descontoLimitado = Math.max(0, Math.min(100, percentualDesconto));
+  return Number((valorBase * (1 - descontoLimitado / 100)).toFixed(2));
+}
+
+// Verificação simples (em projetos reais usa-se runner como Jest, Vitest, Pytest ou xUnit)
+if (calcularPrecoFinal(200, 15) !== 170) {
+  throw new Error('Falha: desconto de 15% sobre 200 deveria resultar em 170');
+}</code></pre>
+
+      <div class="nota-conceitual">
+        <strong>Testes bons são determinísticos, rápidos e independentes</strong>
+        Evite testes que dependam de relógio global sem controle, ordem aleatória de execução ou estado residual deixado por outro teste. Código modular e com injeção de dependência facilita muito os testes unitários.
+      </div>
+
+      <div class="atividade-pratica">
+        <h4>Atividade Prática — Aula 1</h4>
+        <p>
+          Escolha uma regra de negócio simples (por exemplo, cálculo de frete grátis acima de determinado valor ou validação de senha) e descreva como você aplicaria o ciclo <em>Red-Green-Refactor</em> em três etapas, incluindo um caso de borda ou erro esperado.
+        </p>
+      </div>
+    </article>
+
+    <!-- =========================================================
+         AULA 2
+         ========================================================= -->
+    <article id="aula-2" class="bloco-aula">
+      <header class="cabecalho-aula">
+        <span class="numero-aula">Aula 2</span>
+        <h2>Testes de integração</h2>
+      </header>
+
+      <p>
+        Enquanto testes unitários isolam uma função, classe ou regra específica, os <strong>testes de integração</strong> verificam se diferentes partes do sistema funcionam bem juntas — como rotas HTTP, controladores, serviços, repositórios, banco de dados real ou de teste, ou integrações com outros serviços.
+      </p>
+
+      <h3>O que validar em testes de integração no back-end</h3>
+      <ul>
+        <li><strong>Fluxo completo de endpoint:</strong> envio de requisição HTTP (com parâmetros, cabeçalhos ou autenticação), validação de entrada, execução da regra, persistência e conferência de status HTTP e corpo JSON retornado.</li>
+        <li><strong>Interação com banco de dados:</strong> confirmação de que inserções, consultas, atualizações e restrições (como unicidade ou chave estrangeira) ocorrem conforme esperado em um ambiente isolado de teste.</li>
+        <li><strong>Cenários de falha realistas:</strong> testar payloads inválidos (<code>400</code>/<code>422</code>), acesso não autorizado (<code>401</code>/<code>403</code>) e recursos inexistentes (<code>404</code>) nas bordas do sistema.</li>
+      </ul>
+
+      <div class="nota-conceitual">
+        <strong>Isolamento do ambiente de teste</strong>
+        Nunca execute testes de integração destrutivos apontando para um banco de dados de produção. Utilize banco ou instância dedicada a testes, com preparação e limpeza de dados (<em>setup/teardown</em>) para evitar interferência entre execuções.
+      </div>
+
+      <div class="atividade-pratica">
+        <h4>Atividade Prática — Aula 2</h4>
+        <p>
+          Explique a diferença prática entre um teste unitário e um teste de integração em uma API de cadastro de alunos ou tarefas, e liste três cenários (de sucesso e de erro) que você cobriria em um teste de integração de endpoint <code>POST</code>.
+        </p>
+      </div>
+    </article>
+
+    <!-- =========================================================
+         AULA 3
+         ========================================================= -->
+    <article id="aula-3" class="bloco-aula">
+      <header class="cabecalho-aula">
+        <span class="numero-aula">Aula 3</span>
+        <h2>Testes de performance</h2>
+      </header>
+
+      <p>
+        Um sistema pode passar em todos os testes funcionais e de integração com um único usuário e ainda assim falhar sob concorrência real. <strong>Testes de performance</strong> avaliam como a aplicação se comporta em termos de tempo de resposta, vazão (<em>throughput</em>) e estabilidade sob diferentes níveis de carga.
+      </p>
+
+      <h3>Tipos comuns de teste de performance e métricas-chave</h3>
+      <table class="tabela-tecnica">
+        <thead>
+          <tr>
+            <th>Tipo de teste</th>
+            <th>Objetivo</th>
+            <th>Métricas observadas</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Teste de carga (<em>Load</em>)</strong></td>
+            <td>Verificar comportamento sob volume esperado ou de pico normal de usuários/requisições</td>
+            <td>Latência média e percentis (p95, p99), requisições por segundo, taxa de erro</td>
+          </tr>
+          <tr>
+            <td><strong>Teste de estresse (<em>Stress</em>)</strong></td>
+            <td>Encontrar o limite de ruptura e observar como o sistema degrada ou recupera após sobrecarga</td>
+            <td>Ponto de saturação de CPU/memória/conexões, timeouts, taxa de erro, tempo de recuperação</td>
+          </tr>
+          <tr>
+            <td><strong>Teste de resistência / <em>Soak</em></strong></td>
+            <td>Detectar vazamentos de memória, acúmulo de conexões ou degradação gradual ao longo do tempo</td>
+            <td>Consumo de memória ao longo de horas, latência sustentada, descritores/conexões abertas</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="nota-conceitual">
+        <strong>Olhe para percentis, não apenas para a média</strong>
+        Uma média de resposta de 120 ms pode esconder que 5% ou 1% das requisições estão levando vários segundos. Percentis como <strong>p95</strong> e <strong>p99</strong> mostram com mais fidelidade a experiência real de uma parcela relevante dos usuários.
+      </div>
+
+      <div class="atividade-pratica">
+        <h4>Atividade Prática — Aula 3</h4>
+        <p>
+          Escolha um endpoint crítico de leitura ou escrita e descreva como você planejaria um teste de carga inicial: quais métricas acompanharia, por que olhar para p95/p99 além da média e qual gargalo provável você investigaria se a latência subisse drasticamente com o aumento de usuários simultâneos.
+        </p>
+      </div>
+    </article>
+
+    <div class="navegacao-topo-aula">
+      <a href="index.html" class="link-voltar">&larr; Voltar ao sumário do 2º Bimestre</a>
+      <a href="#aula-1" class="link-voltar">Topo da Semana 13 &uarr;</a>
+    </div>
+
+  </main>
+
+  <footer class="rodape-principal">
+    <div class="container">
+      <p>Programação Back-End — 2º Bimestre (Semana 13) • Rafael Vainisckas Lapreza</p>
+    </div>
+  </footer>
+
+</body>
+</html>

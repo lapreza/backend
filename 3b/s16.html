@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Semana 16 — Configuração e Segurança de APIs</title>
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+
+  <header class="cabecalho-principal">
+    <div class="container">
+      <span class="etiqueta-disciplina">Programação Back-End • 3º Bimestre • Rafael Vainisckas Lapreza</span>
+      <h1>Semana 16 (S16): Configuração e Segurança de APIs</h1>
+      <p class="subtitulo-cabecalho">
+        Configuração controlada de CORS, práticas avançadas de segurança em autenticação e autorização e monitoramento de segurança para detecção de ameaças em tempo real.
+      </p>
+    </div>
+  </header>
+
+  <nav class="nav-bimestres" aria-label="Navegação por Bimestre">
+    <div class="container">
+      <ul>
+        <li><a href="../index.html">1º Bimestre</a></li>
+        <li><a href="../2b/index.html">2º Bimestre</a></li>
+        <li><a href="index.html" class="ativo">3º Bimestre</a></li>
+        <li><a href="../4b/index.html">4º Bimestre</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <main class="container">
+
+    <div class="navegacao-topo-aula">
+      <a href="index.html" class="link-voltar">&larr; Voltar ao sumário do 3º Bimestre</a>
+      <span>Módulo S16 • 3 Aulas</span>
+    </div>
+
+    <aside class="indice-rapido-aulas" aria-label="Índice das aulas da semana">
+      <span>Conteúdo desta página:</span>
+      <ul>
+        <li><a href="#aula-1">Aula 1: Implementação de Cross-Origin Resource Sharing (CORS)</a></li>
+        <li><a href="#aula-2">Aula 2: Segurança em autenticação e autorização</a></li>
+        <li><a href="#aula-3">Aula 3: Monitoramento de segurança</a></li>
+      </ul>
+    </aside>
+
+    <!-- =========================================================
+         AULA 1
+         ========================================================= -->
+    <article id="aula-1" class="bloco-aula">
+      <header class="cabecalho-aula">
+        <span class="numero-aula">Aula 1</span>
+        <h2>Implementação de Cross-Origin Resource Sharing (CORS)</h2>
+      </header>
+
+      <p>
+        Por padrão, os navegadores aplicam a <strong>Política de Mesma Origem (SOP — <em>Same-Origin Policy</em>)</strong>, que restringe como um script carregado em uma origem (combinação de protocolo, domínio e porta, como <code>https://app.exemplo.com</code>) pode ler respostas de outra origem (como <code>https://api.exemplo.com</code>). O <strong>CORS (<em>Cross-Origin Resource Sharing</em>)</strong> é o mecanismo baseado em cabeçalhos HTTP pelo qual o servidor informa explicitamente ao navegador quais origens, métodos e cabeçalhos estão autorizados a interagir com a API.
+      </p>
+
+      <h3>Requisições simples, Preflight (OPTIONS) e cabeçalhos CORS</h3>
+      <ul>
+        <li><strong><code>Access-Control-Allow-Origin</code>:</strong> define a origem autorizada (ex.: <code>https://app.exemplo.com</code>). Em APIs que utilizam cookies ou credenciais, o navegador bloqueia o curinga <code>*</code> combinado com <code>Access-Control-Allow-Credentials: true</code>.</li>
+        <li><strong>Requisição de verificação prévia (<em>Preflight</em>):</strong> antes de enviar métodos como <code>PUT</code>, <code>PATCH</code>, <code>DELETE</code> ou cabeçalhos personalizados como <code>Authorization</code> e <code>Content-Type: application/json</code>, o navegador dispara uma requisição <code>OPTIONS</code> perguntando ao servidor se a operação é permitida.</li>
+        <li><strong><code>Access-Control-Allow-Methods</code> e <code>Access-Control-Allow-Headers</code>:</strong> especificam respectivamente os verbos HTTP e os cabeçalhos aceitos na requisição real.</li>
+        <li><strong><code>Access-Control-Max-Age</code>:</strong> indica por quantos segundos o navegador pode armazenar em cache o resultado do <em>preflight</em>, evitando requisições <code>OPTIONS</code> repetidas a cada chamada.</li>
+      </ul>
+
+      <pre><code>// Exemplo de middleware CORS explícito e controlado por lista de origens permitidas
+const origensPermitidas = new Set([
+  'https://portal.escola.edu.br',
+  'http://localhost:5173'
+]);
+
+function configurarCors(req, res, next) {
+  const origem = req.headers.origin;
+
+  if (origem &amp;&amp; origensPermitidas.has(origem)) {
+    res.setHeader('Access-Control-Allow-Origin', origem);
+    res.setHeader('Vary', 'Origin');
+    res.setHeader('Access-Control-Allow-Credentials', 'true');
+    res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, PATCH, DELETE, OPTIONS');
+    res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
+    res.setHeader('Access-Control-Max-Age', '600');
+  }
+
+  if (req.method === 'OPTIONS') {
+    return res.sendStatus(204);
+  }
+
+  return next();
+}</code></pre>
+
+      <div class="nota-conceitual">
+        <strong>CORS é uma proteção do navegador, não uma barreira de autenticação</strong>
+        Clientes fora do navegador — como <code>curl</code>, scripts Python, Postman ou servidores externos — não aplicam políticas de CORS. Portanto, CORS nunca substitui autenticação, autorização ou validação de origem/CSRF no back-end.
+      </div>
+
+      <div class="atividade-pratica">
+        <h4>Atividade Prática — Aula 1</h4>
+        <p>
+          Explique por que uma requisição <code>PUT</code> com cabeçalho <code>Authorization: Bearer ...</code> disparada de um front-end em <code>http://localhost:5173</code> para uma API em <code>http://localhost:3000</code> gera uma chamada <code>OPTIONS</code> antes da requisição principal, e indique quais cabeçalhos de resposta a API deve devolver para autorizá-la com segurança.
+        </p>
+      </div>
+    </article>
+
+    <!-- =========================================================
+         AULA 2
+         ========================================================= -->
+    <article id="aula-2" class="bloco-aula">
+      <header class="cabecalho-aula">
+        <span class="numero-aula">Aula 2</span>
+        <h2>Segurança em autenticação e autorização</h2>
+      </header>
+
+      <p>
+        Falhas em autenticação e controle de acesso figuram constantemente entre os riscos mais críticos em aplicações web e APIs. Garantir segurança nessa camada envolve endurecer o ciclo de vida de credenciais, tokens e sessões e validar permissões tanto no nível de função quanto no nível de objeto.
+      </p>
+
+      <h3>Endurecimento de tokens, sessões e controle de acesso</h3>
+      <table class="tabela-tecnica">
+        <thead>
+          <tr>
+            <th>Ponto de Controle</th>
+            <th>Prática Recomendada</th>
+            <th>Risco Mitigado</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Validação de JWT</strong></td>
+            <td>Fixar algoritmos permitidos (ex.: <code>HS256</code> ou <code>RS256</code>), validar assinatura, <code>exp</code>, <code>iss</code> (emissor) e <code>aud</code> (audiência)</td>
+            <td>Aceitação de tokens forjados, expirados ou emitidos para outro serviço</td>
+          </tr>
+          <tr>
+            <td><strong>Rotação de Refresh Token</strong></td>
+            <td>Emitir access tokens curtos (ex.: 10–15 min) e invalidar/rotacionar o refresh token a cada renovação, detectando reuso</td>
+            <td>Uso prolongado de credencial roubada ou replay de refresh token</td>
+          </tr>
+          <tr>
+            <td><strong>Proteção de força bruta</strong></td>
+            <td>Aplicar rate limiting por IP e conta, atraso progressivo e mensagens genéricas ("Credenciais inválidas") no login</td>
+            <td>Enumeração de usuários e ataques automatizados de adivinhação de senha</td>
+          </tr>
+          <tr>
+            <td><strong>Autorização em nível de objeto e campo</strong></td>
+            <td>Conferir vínculo do usuário autenticado com o recurso no banco e filtrar campos que cada perfil pode ler ou alterar</td>
+            <td>IDOR/BOLA e escalonamento horizontal ou vertical de privilégios</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <pre><code>// Exemplo de verificação combinada: papel (RBAC) + propriedade do recurso
+async function atualizarChamado(req, res) {
+  const chamadoId = Number(req.params.id);
+  const chamado = await chamadosRepo.buscarPorId(chamadoId);
+
+  if (!chamado) {
+    return res.status(404).json({ erro: 'Chamado não encontrado.' });
+  }
+
+  const ehAdmin = req.usuario.role === 'admin';
+  const ehDono = chamado.solicitanteId === req.usuario.id;
+
+  if (!ehAdmin &amp;&amp; !ehDono) {
+    return res.status(403).json({ erro: 'Acesso negado a este recurso.' });
+  }
+
+  // Apenas campos permitidos para atualização
+  const { titulo, descricao } = req.body;
+  const atualizado = await chamadosRepo.atualizar(chamadoId, { titulo, descricao });
+  return res.json(atualizado);
+}</code></pre>
+
+      <div class="nota-conceitual">
+        <strong>Armazenamento seguro de tokens no cliente</strong>
+        Em aplicações web, guardar tokens de longa duração em <code>localStorage</code> os deixa expostos caso exista alguma vulnerabilidade de XSS na página. Quando possível, utilize cookies <code>HttpOnly</code>, <code>Secure</code> e <code>SameSite</code> combinados com proteção contra CSRF.
+      </div>
+
+      <div class="atividade-pratica">
+        <h4>Atividade Prática — Aula 2</h4>
+        <p>
+          Analise um endpoint <code>GET /api/faturas/:id</code> em que o middleware apenas verifica se o token JWT é válido. Explique qual vulnerabilidade permanece aberta, como explorá-la na prática e como corrigir a consulta/verificação no back-end.
+        </p>
+      </div>
+    </article>
+
+    <!-- =========================================================
+         AULA 3
+         ========================================================= -->
+    <article id="aula-3" class="bloco-aula">
+      <header class="cabecalho-aula">
+        <span class="numero-aula">Aula 3</span>
+        <h2>Monitoramento de segurança</h2>
+      </header>
+
+      <p>
+        Mesmo APIs bem projetadas sofrem tentativas contínuas de varredura, força bruta, abuso de endpoints e exploração de falhas. O <strong>monitoramento de segurança</strong> permite registrar eventos relevantes, identificar padrões anômalos em tempo real e responder rapidamente a incidentes.
+      </p>
+
+      <h3>Eventos auditáveis, detecção de anomalias e sanitização de logs</h3>
+      <ul>
+        <li><strong>Trilha de auditoria (<em>Audit Logs</em>):</strong> registre tentativas de login (sucesso e falha), bloqueios por rate limit, negações de autorização (<code>401</code>/<code>403</code>), alterações de permissões, redefinições de senha e ações administrativas críticas.</li>
+        <li><strong>Contexto estruturado para correlação:</strong> inclua timestamp em UTC, <code>correlationId</code>, IP de origem (respeitando proxy confiável), rota, método HTTP, identificador do usuário (quando autenticado) e motivo técnico categorizado.</li>
+        <li><strong>Detecção de padrões suspeitos:</strong> picos súbitos de erros <code>401</code> ou <code>404</code> vindos de uma mesma faixa de IP, múltiplas falhas de login para contas distintas (<em>password spraying</em>) ou volume atípico de consultas em endpoints sensíveis.</li>
+        <li><strong>Redação de dados sensíveis:</strong> nunca grave senhas, tokens Bearer, chaves de API, cookies de sessão ou dados pessoais protegidos em claro nos arquivos de log.</li>
+      </ul>
+
+      <pre><code>// Exemplo de registro estruturado de evento de segurança sem vazamento de segredos
+function registrarEventoSeguranca(evento) {
+  const registro = {
+    timestamp: new Date().toISOString(),
+    categoria: 'SEGURANCA',
+    tipo: evento.tipo, // ex.: 'LOGIN_FALHA', 'ACESSO_NEGADO', 'RATE_LIMIT_EXCEDIDO'
+    correlationId: evento.correlationId,
+    ip: evento.ip,
+    rota: evento.rota,
+    usuarioId: evento.usuarioId || null,
+    detalhe: evento.detalhe
+  };
+
+  console.warn(JSON.stringify(registro));
+}</code></pre>
+
+      <div class="nota-conceitual">
+        <strong>Prevenção contra Log Injection</strong>
+        Ao registrar valores vindos da requisição (como <em>user-agent</em> ou parâmetros), utilize serialização estruturada (como <code>JSON.stringify</code>) para impedir que quebras de linha forjadas criem entradas falsas nos registros de auditoria.
+      </div>
+
+      <div class="atividade-pratica">
+        <h4>Atividade Prática — Aula 3</h4>
+        <p>
+          Defina três regras de alerta de segurança para uma API em produção (por exemplo, tentativas repetidas de login, enumeração de recursos ou disparo frequente de <code>403 Forbidden</code>), especificando quais campos devem estar no log estruturado e qual ação automatizada ou operacional cada alerta deve acionar.
+        </p>
+      </div>
+    </article>
+
+    <div class="navegacao-topo-aula">
+      <a href="index.html" class="link-voltar">&larr; Voltar ao sumário do 3º Bimestre</a>
+      <a href="#aula-1" class="link-voltar">Topo da Semana 16 &uarr;</a>
+    </div>
+
+  </main>
+
+  <footer class="rodape-principal">
+    <div class="container">
+      <p>Programação Back-End — 3º Bimestre (Semana 16) • Rafael Vainisckas Lapreza</p>
+    </div>
+  </footer>
+
+</body>
+</html>

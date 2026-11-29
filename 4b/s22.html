@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Semana 22 — Utilização de Frameworks e Serviços Externos</title>
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+
+  <header class="cabecalho-principal">
+    <div class="container">
+      <span class="etiqueta-disciplina">Programação Back-End • 4º Bimestre • Rafael Vainisckas Lapreza</span>
+      <h1>Semana 22 (S22): Utilização de Frameworks e Serviços Externos</h1>
+      <p class="subtitulo-cabecalho">
+        Integração com APIs de terceiros, utilização de SDKs oficiais para serviços externos e configuração segura e reprodutível de serviços na nuvem.
+      </p>
+    </div>
+  </header>
+
+  <nav class="nav-bimestres" aria-label="Navegação por Bimestre">
+    <div class="container">
+      <ul>
+        <li><a href="../index.html">1º Bimestre</a></li>
+        <li><a href="../2b/index.html">2º Bimestre</a></li>
+        <li><a href="../3b/index.html">3º Bimestre</a></li>
+        <li><a href="index.html" class="ativo">4º Bimestre</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <main class="container">
+
+    <div class="navegacao-topo-aula">
+      <a href="index.html" class="link-voltar">&larr; Voltar ao sumário do 4º Bimestre</a>
+      <span>Módulo S22 • 3 Aulas</span>
+    </div>
+
+    <aside class="indice-rapido-aulas" aria-label="Índice das aulas da semana">
+      <span>Conteúdo desta página:</span>
+      <ul>
+        <li><a href="#aula-1">Aula 1: Integração com APIs de terceiros</a></li>
+        <li><a href="#aula-2">Aula 2: Uso de kits de desenvolvimento de software (SDKs) para serviços externos</a></li>
+        <li><a href="#aula-3">Aula 3: Configuração de serviços na nuvem</a></li>
+      </ul>
+    </aside>
+
+    <!-- =========================================================
+         AULA 1
+         ========================================================= -->
+    <article id="aula-1" class="bloco-aula">
+      <header class="cabecalho-aula">
+        <span class="numero-aula">Aula 1</span>
+        <h2>Integração com APIs de terceiros</h2>
+      </header>
+
+      <p>
+        Integrar sistemas back-end a <strong>APIs de terceiros</strong> — como serviços de geolocalização, envio transacional de e-mails/mensagens, consulta cadastral, CRM ou ERPs — permite agregar capacidades especializadas sem construir tudo do zero, desde que o contrato, a autenticação, os limites de taxa e as falhas externas sejam tratados com rigor.
+      </p>
+
+      <h3>Contratos, autenticação, rate limits e tradução para o domínio</h3>
+      <ul>
+        <li><strong>Leitura atenta da documentação e contrato:</strong> verifique formatos de requisição e resposta, campos obrigatórios, códigos de erro específicos do provedor, políticas de versionamento e quotas/<em>rate limits</em>.</li>
+        <li><strong>Autenticação segura e escopo mínimo:</strong> utilize tokens, chaves ou fluxos de credenciais restritos apenas às operações necessárias, armazenados fora do código e transmitidos sempre sobre HTTPS/TLS.</li>
+        <li><strong>Timeouts, retentativas e idempotência:</strong> defina prazos máximos de espera para evitar bloqueios em cascata e use retentativas controladas apenas quando seguro ou protegido por chave de idempotência.</li>
+        <li><strong>Isolamento do modelo interno:</strong> traduza as respostas e erros do fornecedor para estruturas do seu domínio para que mudanças externas não contaminem toda a aplicação.</li>
+      </ul>
+
+      <pre><code>// Exemplo de serviço de integração isolando chamada HTTP externa e mapeando erro
+async function buscarEnderecoPorCep(cep, { httpClient, timeoutMs = 3500 }) {
+  const cepLimpo = String(cep || '').replace(/\D/g, '');
+  if (cepLimpo.length !== 8) {
+    throw new Error('CEP inválido para consulta externa.');
+  }
+
+  const dados = await httpClient.get(`/ws/${cepLimpo}/json/`, { timeoutMs });
+  if (dados.erro) {
+    return null;
+  }
+
+  return {
+    cep: cepLimpo,
+    logradouro: dados.logradouro || '',
+    bairro: dados.bairro || '',
+    cidade: dados.localidade || '',
+    uf: dados.uf || ''
+  };
+}</code></pre>
+
+      <div class="nota-conceitual">
+        <strong>Respeite limites de taxa e monitore quotas</strong>
+        Exceder o limite de requisições de uma API externa pode resultar em bloqueio temporário (<code>429 Too Many Requests</code>) ou cobranças extras. Utilize cache quando os dados permitirem, controle a concorrência e acompanhe o consumo de quota.
+      </div>
+
+      <div class="atividade-pratica">
+        <h4>Atividade Prática — Aula 1</h4>
+        <p>
+          Escolha uma API externa de utilidade comum (como consulta de endereço, previsão do tempo ou envio de notificações) e descreva como estruturar a integração cobrindo timeout, tratamento de erro HTTP, proteção de credenciais e isolamento do formato de resposta.
+        </p>
+      </div>
+    </article>
+
+    <!-- =========================================================
+         AULA 2
+         ========================================================= -->
+    <article id="aula-2" class="bloco-aula">
+      <header class="cabecalho-aula">
+        <span class="numero-aula">Aula 2</span>
+        <h2>Uso de kits de desenvolvimento de software (SDKs) para serviços externos</h2>
+      </header>
+
+      <p>
+        Em vez de montar manualmente cada requisição HTTP, assinatura de cabeçalho e serialização de payload, muitos provedores oferecem <strong>SDKs (<em>Software Development Kits</em>)</strong> oficiais ou bibliotecas clientes que abstraem protocolos, renovação de credenciais, paginação e tratamento tipado de respostas.
+      </p>
+
+      <h3>SDK oficial vs. chamadas HTTP diretas</h3>
+      <table class="tabela-tecnica">
+        <thead>
+          <tr>
+            <th>Critério</th>
+            <th>Uso de SDK Oficial</th>
+            <th>Chamada HTTP Direta (REST/Fetch)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Complexidade de protocolo/assinatura</strong></td>
+            <td>Simplifica assinaturas complexas, autenticação e estruturas de objeto</td>
+            <td>Exige implementar manualmente headers, autenticação e serialização</td>
+          </tr>
+          <tr>
+            <td><strong>Controle e transparência</strong></td>
+            <td>Depende de abstrações, versões e comportamento interno do SDK</td>
+            <td>Controle explícito sobre cada detalhe da requisição, timeout e payload</td>
+          </tr>
+          <tr>
+            <td><strong>Peso e superfície de dependência</strong></td>
+            <td>Adiciona pacotes à árvore de dependências e exige acompanhar atualizações</td>
+            <td>Menor footprint quando a API é simples e bem documentada via HTTP/JSON</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h3>Boas práticas ao adotar um SDK</h3>
+      <ul>
+        <li><strong>Instancie e reutilize o cliente com critério:</strong> evite recriar instâncias pesadas de SDK a cada requisição sem necessidade; configure credenciais, região/endpoint e timeouts de forma centralizada.</li>
+        <li><strong>Encapsule o SDK atrás de uma interface própria:</strong> não espalhe chamadas diretas do SDK por dezenas de controladores ou serviços de domínio; envolva-o em um adaptador interno para facilitar testes, trocas ou ajustes no futuro.</li>
+        <li><strong>Mantenha o SDK atualizado e inspecione erros:</strong> versões antigas podem perder suporte a endpoints ou conter correções de segurança/estabilidade importantes.</li>
+      </ul>
+
+      <pre><code>// Exemplo de encapsulamento de um SDK externo atrás de uma interface própria do sistema
+class AdaptadorArmazenamento {
+  constructor(clienteSdk, bucketPadrao) {
+    this.clienteSdk = clienteSdk;
+    this.bucketPadrao = bucketPadrao;
+  }
+
+  async salvarDocumento({ chaveArquivo, conteudoBuffer, tipoMime }) {
+    return this.clienteSdk.uploadObject({
+      bucket: this.bucketPadrao,
+      key: chaveArquivo,
+      body: conteudoBuffer,
+      contentType: tipoMime
+    });
+  }
+}</code></pre>
+
+      <div class="nota-conceitual">
+        <strong>Teste seu código contra abstrações próprias</strong>
+        Ao encapsular um SDK em um adaptador ou serviço próprio, fica muito mais simples simular sucessos e falhas nos testes automatizados sem depender da rede real durante a execução da suíte.
+      </div>
+
+      <div class="atividade-pratica">
+        <h4>Atividade Prática — Aula 2</h4>
+        <p>
+          Explique em quais situações o uso de um SDK oficial traz ganho claro em relação a chamadas HTTP diretas e por que encapsular o SDK em uma classe ou módulo próprio facilita a manutenção e os testes da aplicação.
+        </p>
+      </div>
+    </article>
+
+    <!-- =========================================================
+         AULA 3
+         ========================================================= -->
+    <article id="aula-3" class="bloco-aula">
+      <header class="cabecalho-aula">
+        <span class="numero-aula">Aula 3</span>
+        <h2>Configuração de serviços na nuvem</h2>
+      </header>
+
+      <p>
+        Aplicações back-end em nuvem dependem de serviços gerenciados — como bancos de dados, filas, armazenamento de objetos, registros de containers, gateways e cofres de configuração. Configurar esses recursos de forma segura, econômica e reproduzível é fundamental para evitar exposição acidental, gargalos ou surpresas na fatura.
+      </p>
+
+      <h3>Identidade e acesso, rede, custos e reprodutibilidade</h3>
+      <ul>
+        <li><strong>Identidade e menor privilégio (IAM):</strong> cada aplicação ou serviço deve possuir identidade própria com permissões estritamente limitadas aos recursos e ações necessários (por exemplo, ler/gravar apenas em um bucket ou fila específica).</li>
+        <li><strong>Isolamento de rede e exposição controlada:</strong> mantenha bancos de dados e serviços internos em redes privadas, expondo publicamente apenas o que precisa ser acessível externamente, com TLS habilitado.</li>
+        <li><strong>Configuração via ambiente e Infrastructure as Code (IaC):</strong> evite alterações manuais ad-hoc não documentadas no painel da nuvem; prefira definições declarativas/versionadas e injeção segura de parâmetros e segredos.</li>
+        <li><strong>Alertas de custo e limites:</strong> configure orçamentos, alertas de faturamento e limites de escala/concorrência para detectar rapidamente desvios ou loops de consumo.</li>
+      </ul>
+
+      <div class="nota-conceitual">
+        <strong>Evite "drift" de configuração entre ambientes</strong>
+        Quando o ambiente de produção é alterado manualmente no console sem registro no código ou na documentação de infraestrutura, ele passa a divergir da homologação e dificulta reproduzir ou restaurar o ambiente em caso de falha.
+      </div>
+
+      <div class="atividade-pratica">
+        <h4>Atividade Prática — Aula 3</h4>
+        <p>
+          Liste quatro cuidados essenciais ao configurar um banco de dados ou serviço de armazenamento na nuvem para uma aplicação back-end em produção, abrangendo permissões de acesso, exposição de rede, configuração e controle de custos.
+        </p>
+      </div>
+    </article>
+
+    <div class="navegacao-topo-aula">
+      <a href="index.html" class="link-voltar">&larr; Voltar ao sumário do 4º Bimestre</a>
+      <a href="#aula-1" class="link-voltar">Topo da Semana 22 &uarr;</a>
+    </div>
+
+  </main>
+
+  <footer class="rodape-principal">
+    <div class="container">
+      <p>Programação Back-End — 4º Bimestre (Semana 22) • Rafael Vainisckas Lapreza</p>
+    </div>
+  </footer>
+
+</body>
+</html>

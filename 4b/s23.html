@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Semana 23 — Avanços com Frameworks Back-End</title>
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+
+  <header class="cabecalho-principal">
+    <div class="container">
+      <span class="etiqueta-disciplina">Programação Back-End • 4º Bimestre • Rafael Vainisckas Lapreza</span>
+      <h1>Semana 23 (S23): Avanços com Frameworks Back-End</h1>
+      <p class="subtitulo-cabecalho">
+        Construção de aplicações modulares com Express.js, estruturação robusta com Django e automação de pipelines de integração contínua com Jenkins.
+      </p>
+    </div>
+  </header>
+
+  <nav class="nav-bimestres" aria-label="Navegação por Bimestre">
+    <div class="container">
+      <ul>
+        <li><a href="../index.html">1º Bimestre</a></li>
+        <li><a href="../2b/index.html">2º Bimestre</a></li>
+        <li><a href="../3b/index.html">3º Bimestre</a></li>
+        <li><a href="index.html" class="ativo">4º Bimestre</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <main class="container">
+
+    <div class="navegacao-topo-aula">
+      <a href="index.html" class="link-voltar">&larr; Voltar ao sumário do 4º Bimestre</a>
+      <span>Módulo S23 • 3 Aulas</span>
+    </div>
+
+    <aside class="indice-rapido-aulas" aria-label="Índice das aulas da semana">
+      <span>Conteúdo desta página:</span>
+      <ul>
+        <li><a href="#aula-1">Aula 1: Desenvolvimento com Express.js</a></li>
+        <li><a href="#aula-2">Aula 2: Utilização de Django</a></li>
+        <li><a href="#aula-3">Aula 3: Integração contínua com Jenkins</a></li>
+      </ul>
+    </aside>
+
+    <!-- =========================================================
+         AULA 1
+         ========================================================= -->
+    <article id="aula-1" class="bloco-aula">
+      <header class="cabecalho-aula">
+        <span class="numero-aula">Aula 1</span>
+        <h2>Desenvolvimento com Express.js</h2>
+      </header>
+
+      <p>
+        O <strong>Express.js</strong> é um framework web minimalista e flexível para Node.js baseado no encadeamento de rotas e funções de <strong>middleware</strong>. Para desenvolver aplicações robustas com Express, o ponto central é organizar o projeto em camadas coesas, isolar validações e centralizar o tratamento de erros assíncronos.
+      </p>
+
+      <h3>Roteadores modulares, middlewares e tratamento centralizado de erros</h3>
+      <ul>
+        <li><strong><code>express.Router()</code>:</strong> permite agrupar rotas por recurso ou domínio (ex.: <code>produtos.routes.js</code>, <code>pedidos.routes.js</code>) e montá-las sob prefixos versionados como <code>/api/v1/produtos</code>.</li>
+        <li><strong>Middlewares de aplicação e de rota:</strong> interceptam a requisição para parsing (<code>express.json()</code>), autenticação, autorização, logging e validação de payload antes de alcançar o controlador.</li>
+        <li><strong>Middleware de tratamento de erros (4 parâmetros):</strong> funções com assinatura <code>(err, req, res, next)</code> capturam falhas propagadas pela cadeia e devolvem respostas HTTP padronizadas sem derrubar o processo.</li>
+      </ul>
+
+      <pre><code>// Exemplo de estrutura modular com Router, validação e middleware global de erro
+import express from 'express';
+
+const app = express();
+app.use(express.json({ limit: '100kb' }));
+
+const tarefasRouter = express.Router();
+
+tarefasRouter.post('/', async (req, res, next) =&gt; {
+  try {
+    const { titulo } = req.body;
+    if (!titulo || typeof titulo !== 'string' || titulo.trim().length &lt; 3) {
+      const erro = new Error('Título inválido: informe ao menos 3 caracteres.');
+      erro.statusCode = 400;
+      throw erro;
+    }
+
+    const novaTarefa = { id: Date.now(), titulo: titulo.trim(), concluida: false };
+    return res.status(201).json(novaTarefa);
+  } catch (err) {
+    return next(err);
+  }
+});
+
+app.use('/api/v1/tarefas', tarefasRouter);
+
+// Middleware centralizado de tratamento de erros
+app.use((err, req, res, next) =&gt; {
+  const status = err.statusCode || 500;
+  res.status(status).json({
+    erro: status === 500 ? 'Erro interno no servidor.' : err.message
+  });
+});</code></pre>
+
+      <div class="nota-conceitual">
+        <strong>Separe o <code>app</code> do <code>server.listen()</code></strong>
+        Exportar a instância configurada do <code>app</code> em um módulo separado da inicialização da porta HTTP facilita a execução de testes de integração automatizados sem conflito de portas.
+      </div>
+
+      <div class="atividade-pratica">
+        <h4>Atividade Prática — Aula 1</h4>
+        <p>
+          Estruture um módulo de rotas Express para o recurso <code>/api/v1/livros</code> contendo listagem (<code>GET</code>) e cadastro (<code>POST</code>) com validação de campos obrigatórios e encaminhamento de erros para um middleware global padronizado.
+        </p>
+      </div>
+    </article>
+
+    <!-- =========================================================
+         AULA 2
+         ========================================================= -->
+    <article id="aula-2" class="bloco-aula">
+      <header class="cabecalho-aula">
+        <span class="numero-aula">Aula 2</span>
+        <h2>Utilização de Django</h2>
+      </header>
+
+      <p>
+        O <strong>Django</strong> é um framework back-end em Python orientado à produtividade, segurança por padrão e organização clara em aplicações modulares (<em>apps</em>). Sua arquitetura segue o padrão <strong>MTV (<em>Model – Template – View</em>)</strong>, integrando ORM nativo, sistema de migrações, painel administrativo, proteção contra CSRF/XSS/SQL Injection e suporte consolidado para construção de APIs (como com Django REST Framework).
+      </p>
+
+      <h3>Componentes centrais do ecossistema Django</h3>
+      <table class="tabela-tecnica">
+        <thead>
+          <tr>
+            <th>Camada / Arquivo</th>
+            <th>Responsabilidade</th>
+            <th>Benefício Prático</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong><code>models.py</code> e Migrações</strong></td>
+            <td>Define entidades, campos, relacionamentos e restrições de banco via ORM</td>
+            <td>Gera e versiona alterações de esquema de forma controlada (<code>makemigrations</code> / <code>migrate</code>)</td>
+          </tr>
+          <tr>
+            <td><strong><code>views.py</code> / ViewSets</strong></td>
+            <td>Recebe requisições HTTP, aciona regras/serviços e retorna respostas HTML ou JSON</td>
+            <td>Organiza fluxos de leitura e escrita com permissões e autenticação integradas</td>
+          </tr>
+          <tr>
+            <td><strong><code>urls.py</code></strong></td>
+            <td>Mapeia padrões de URL para views ou roteadores de API de forma modular por app</td>
+            <td>Mantém rotas legíveis e desacopladas entre diferentes módulos do projeto</td>
+          </tr>
+          <tr>
+            <td><strong><code>settings.py</code></strong></td>
+            <td>Centraliza configurações de banco, apps instalados, middlewares, segurança e variáveis de ambiente</td>
+            <td>Permite endurecer configurações de produção (<code>DEBUG = False</code>, <code>ALLOWED_HOSTS</code>, HTTPS)</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <pre><code># Exemplo ilustrativo de Model e View JSON em Django
+from django.db import models
+from django.http import JsonResponse
+
+class Curso(models.Model):
+    titulo = models.CharField(max_length=120)
+    carga_horaria = models.PositiveIntegerField()
+    ativo = models.BooleanField(default=True)
+
+    def __str__(self):
+        return self.titulo
+
+def listar_cursos_ativos(request):
+    cursos = list(
+        Curso.objects.filter(ativo=True).values('id', 'titulo', 'carga_horaria')
+    )
+    return JsonResponse({'dados': cursos})</code></pre>
+
+      <div class="nota-conceitual">
+        <strong>Atenção ao <code>DEBUG = False</code> e ao problema N+1 no ORM</strong>
+        Em produção, nunca mantenha <code>DEBUG = True</code> (que expõe configurações e tracebacks detalhados). Nas consultas relacionais do ORM, utilize <code>select_related</code> e <code>prefetch_related</code> para evitar múltiplas consultas repetidas em laços.
+      </div>
+
+      <div class="atividade-pratica">
+        <h4>Atividade Prática — Aula 2</h4>
+        <p>
+          Modele em Django duas classes relacionadas (<code>Categoria</code> e <code>Produto</code> com chave estrangeira), descreva os comandos utilizados para criar e aplicar a migração no banco e explique para que servem <code>ALLOWED_HOSTS</code> e <code>DEBUG = False</code> em produção.
+        </p>
+      </div>
+    </article>
+
+    <!-- =========================================================
+         AULA 3
+         ========================================================= -->
+    <article id="aula-3" class="bloco-aula">
+      <header class="cabecalho-aula">
+        <span class="numero-aula">Aula 3</span>
+        <h2>Integração contínua com Jenkins</h2>
+      </header>
+
+      <p>
+        O <strong>Jenkins</strong> é um servidor de automação amplamente utilizado para implementar pipelines de <strong>Integração Contínua (CI)</strong> e entrega automatizada. Por meio do conceito de <strong>Pipeline as Code</strong>, as etapas de checkout, instalação, análise, testes, empacotamento e publicação são descritas em um arquivo <code>Jenkinsfile</code> versionado junto com o próprio código do projeto.
+      </p>
+
+      <h3>Estrutura de um <code>Jenkinsfile</code> declarativo</h3>
+      <ul>
+        <li><strong><code>agent</code>:</strong> define onde o pipeline ou cada estágio será executado (por exemplo, um agente com Node.js, Python ou container Docker).</li>
+        <li><strong><code>stages</code> e <code>steps</code>:</strong> organizam sequencialmente fases lógicas como <em>Preparação</em>, <em>Lint/Análise</em>, <em>Testes Automatizados</em> e <em>Build</em>.</li>
+        <li><strong><code>credentials()</code>:</strong> injeta tokens e segredos armazenados no cofre do Jenkins como variáveis de ambiente mascaradas nos logs, evitando senhas expostas no repositório.</li>
+        <li><strong><code>post</code>:</strong> define ações garantidas ao final da execução (<code>always</code>, <code>success</code>, <code>failure</code>), como limpeza de workspace, publicação de relatórios de testes e notificações.</li>
+      </ul>
+
+      <pre><code>// Exemplo de Jenkinsfile declarativo para projeto back-end
+pipeline {
+  agent any
+
+  stages {
+    stage('Instalar Dependências') {
+      steps {
+        sh 'npm ci'
+      }
+    }
+
+    stage('Verificação Estática e Testes') {
+      steps {
+        sh 'npm run lint'
+        sh 'npm test'
+      }
+    }
+
+    stage('Build da Imagem') {
+      when {
+        branch 'main'
+      }
+      steps {
+        sh 'docker build -t api-backend:${BUILD_NUMBER} .'
+      }
+    }
+  }
+
+  post {
+    always {
+      cleanWs()
+    }
+    failure {
+      echo 'Pipeline falhou: revisar logs de lint ou testes antes de prosseguir.'
+    }
+  }
+}</code></pre>
+
+      <div class="nota-conceitual">
+        <strong>Versionar o <code>Jenkinsfile</code> traz rastreabilidade</strong>
+        Como o <code>Jenkinsfile</code> reside no repositório Git, alterações no fluxo de build e testes passam por revisão de código e acompanham cada branch ou versão da aplicação.
+      </div>
+
+      <div class="atividade-pratica">
+        <h4>Atividade Prática — Aula 3</h4>
+        <p>
+          Escreva um <code>Jenkinsfile</code> declarativo para uma aplicação back-end (Node.js ou Python/Django) contendo estágios de instalação de dependências, execução de testes automatizados e build condicional apenas na branch principal, além de uma seção <code>post</code> para limpeza e aviso de falha.
+        </p>
+      </div>
+    </article>
+
+    <div class="navegacao-topo-aula">
+      <a href="index.html" class="link-voltar">&larr; Voltar ao sumário do 4º Bimestre</a>
+      <a href="#aula-1" class="link-voltar">Topo da Semana 23 &uarr;</a>
+    </div>
+
+  </main>
+
+  <footer class="rodape-principal">
+    <div class="container">
+      <p>Programação Back-End — 4º Bimestre (Semana 23) • Rafael Vainisckas Lapreza</p>
+    </div>
+  </footer>
+
+</body>
+</html>

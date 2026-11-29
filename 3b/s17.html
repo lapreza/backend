@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Semana 17 — Introdução aos Frameworks e Integração</title>
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+
+  <header class="cabecalho-principal">
+    <div class="container">
+      <span class="etiqueta-disciplina">Programação Back-End • 3º Bimestre • Rafael Vainisckas Lapreza</span>
+      <h1>Semana 17 (S17): Introdução aos Frameworks e Integração</h1>
+      <p class="subtitulo-cabecalho">
+        Arquitetura e uso de frameworks back-end como Express e Django, integração segura com serviços externos e gerenciamento confiável de dependências.
+      </p>
+    </div>
+  </header>
+
+  <nav class="nav-bimestres" aria-label="Navegação por Bimestre">
+    <div class="container">
+      <ul>
+        <li><a href="../index.html">1º Bimestre</a></li>
+        <li><a href="../2b/index.html">2º Bimestre</a></li>
+        <li><a href="index.html" class="ativo">3º Bimestre</a></li>
+        <li><a href="../4b/index.html">4º Bimestre</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <main class="container">
+
+    <div class="navegacao-topo-aula">
+      <a href="index.html" class="link-voltar">&larr; Voltar ao sumário do 3º Bimestre</a>
+      <span>Módulo S17 • 3 Aulas</span>
+    </div>
+
+    <aside class="indice-rapido-aulas" aria-label="Índice das aulas da semana">
+      <span>Conteúdo desta página:</span>
+      <ul>
+        <li><a href="#aula-1">Aula 1: Introdução aos frameworks back-end</a></li>
+        <li><a href="#aula-2">Aula 2: Integração com serviços de terceiros</a></li>
+        <li><a href="#aula-3">Aula 3: Gerenciamento de dependências</a></li>
+      </ul>
+    </aside>
+
+    <!-- =========================================================
+         AULA 1
+         ========================================================= -->
+    <article id="aula-1" class="bloco-aula">
+      <header class="cabecalho-aula">
+        <span class="numero-aula">Aula 1</span>
+        <h2>Introdução aos frameworks back-end</h2>
+      </header>
+
+      <p>
+        Um <strong>framework back-end</strong> fornece uma estrutura base, convenções e abstrações prontas para lidar com tarefas recorrentes no servidor — como roteamento HTTP, parsing de requisições, middlewares, validação, autenticação, acesso a dados e tratamento centralizado de erros — permitindo que o desenvolvedor foque nas regras de negócio da aplicação.
+      </p>
+
+      <h3>Abordagens minimalistas vs. baterias incluídas (ex.: Express e Django)</h3>
+      <table class="tabela-tecnica">
+        <thead>
+          <tr>
+            <th>Característica</th>
+            <th>Estilo Minimalista (ex.: Express)</th>
+            <th>Estilo "Baterias Incluídas" (ex.: Django)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Filosofia e escopo</strong></td>
+            <td>Núcleo enxuto focado em roteamento e pipeline de middlewares; liberdade para escolher bibliotecas adicionais</td>
+            <td>Conjunto amplo de recursos integrados (ORM, autenticação, admin, formulários, migrações) seguindo convenções do framework</td>
+          </tr>
+          <tr>
+            <td><strong>Curva e flexibilidade</strong></td>
+            <td>Muito flexível na organização de pastas e dependências; exige decisões explícitas sobre padrões e pacotes</td>
+            <td>Estrutura mais guiada e padronizada, acelerando o início de projetos com requisitos comuns de aplicação web</td>
+          </tr>
+          <tr>
+            <td><strong>Manutenção e padronização</strong></td>
+            <td>Depende da disciplina da equipe para manter arquitetura, validação e tratamento de erros uniformes</td>
+            <td>Favorece consistência interna entre projetos quando suas convenções são bem aplicadas</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h3>Pipeline de middlewares e separação de responsabilidades</h3>
+      <p>
+        Independentemente do framework escolhido, manter a lógica de negócio desacoplada da camada HTTP evita controladores gigantes e facilita testes. Em cadeias de <em>middleware</em>, cada etapa cumpre um papel claro antes de alcançar a rota ou o serviço de domínio.
+      </p>
+
+      <pre><code>// Exemplo ilustrativo de pipeline de middlewares e rota em estilo Express
+function jsonParserSimples(req, res, next) {
+  // Em aplicações reais, utiliza-se o parser nativo ou biblioteca do framework
+  next();
+}
+
+function logRequisicao(req, res, next) {
+  const inicio = Date.now();
+  res.on('finish', () =&gt; {
+    console.log(`${req.method} ${req.url} -> ${res.statusCode} (${Date.now() - inicio}ms)`);
+  });
+  next();
+}
+
+function criarHandlerRota(servicoCursos) {
+  return async (req, res, next) =&gt; {
+    try {
+      const cursos = await servicoCursos.listarAtivos();
+      return res.status(200).json(cursos);
+    } catch (erro) {
+      return next(erro);
+    }
+  };
+}</code></pre>
+
+      <div class="nota-conceitual">
+        <strong>Convenção e arquitetura superam modismos</strong>
+        Escolha o framework considerando o ecossistema da equipe, requisitos do projeto, maturidade das bibliotecas e facilidade de manutenção — e mantenha separação clara entre transporte HTTP, regras de domínio e persistência.
+      </div>
+
+      <div class="atividade-pratica">
+        <h4>Atividade Prática — Aula 1</h4>
+        <p>
+          Compare um framework minimalista (como o Express) e um framework mais completo com recursos integrados (como o Django). Cite dois cenários em que cada abordagem costuma ser vantajosa e explique por que misturar regras de negócio diretamente dentro das rotas dificulta a evolução do código.
+        </p>
+      </div>
+    </article>
+
+    <!-- =========================================================
+         AULA 2
+         ========================================================= -->
+    <article id="aula-2" class="bloco-aula">
+      <header class="cabecalho-aula">
+        <span class="numero-aula">Aula 2</span>
+        <h2>Integração com serviços de terceiros</h2>
+      </header>
+
+      <p>
+        Sistemas back-end frequentemente consomem APIs externas — como serviços de envio de e-mail/SMS, consulta de CEP/documentos, mapas, armazenamento em nuvem ou gateways externos. Como serviços de terceiros estão fora do nosso controle direto, eles podem ficar lentos, alterar respostas, impor limites de uso ou falhar intermitentemente.
+      </p>
+
+      <h3>Resiliência, timeouts, retries e isolamento</h3>
+      <ul>
+        <li><strong>Timeouts explícitos:</strong> nunca deixe chamadas HTTP externas sem tempo limite de conexão e resposta; uma API externa travada pode esgotar threads, conexões ou filas do seu back-end.</li>
+        <li><strong>Retries com backoff e jitter:</strong> em falhas transitórias (como <code>502</code>, <code>503</code>, <code>504</code> ou instabilidade de rede), novas tentativas com intervalo crescente (<em>exponential backoff</em>) e leve variação aleatória (<em>jitter</em>) ajudam na recuperação sem sobrecarregar o serviço externo.</li>
+        <li><strong>Circuit breaker / degradação graciosa:</strong> quando um serviço externo falha continuamente, interromper temporariamente chamadas repetidas ou oferecer comportamento alternativo evita cascata de falhas.</li>
+        <li><strong>Cliente / adaptador dedicado:</strong> encapsule as chamadas HTTP em um módulo cliente próprio que centraliza base URL, autenticação, timeouts e conversão de erros para o seu domínio.</li>
+      </ul>
+
+      <pre><code>// Exemplo de cliente HTTP com timeout e tratamento explícito de status
+async function consultarServicoExterno(url, { token, timeoutMs = 4000 } = {}) {
+  const controller = new AbortController();
+  const timer = setTimeout(() =&gt; controller.abort(), timeoutMs);
+
+  try {
+    const resposta = await fetch(url, {
+      method: 'GET',
+      headers: {
+        'Authorization': `Bearer ${token}`,
+        'Accept': 'application/json'
+      },
+      signal: controller.signal
+    });
+
+    if (!resposta.ok) {
+      throw new Error(`Falha no serviço externo: HTTP ${resposta.status}`);
+    }
+
+    return await resposta.json();
+  } finally {
+    clearTimeout(timer);
+  }
+}</code></pre>
+
+      <div class="nota-conceitual">
+        <strong>Cuidado ao repetir operações não idempotentes</strong>
+        Só aplique <em>retry</em> automático em operações seguras/idempotentes ou quando houver proteção explícita contra duplicidade (como uma chave de idempotência aceita pelo serviço externo).
+      </div>
+
+      <div class="atividade-pratica">
+        <h4>Atividade Prática — Aula 2</h4>
+        <p>
+          Imagine que seu back-end consulta uma API externa de frete ou endereço a cada pedido. Descreva o que pode acontecer se não houver <em>timeout</em> configurado, por que isolar a chamada em um módulo cliente ajuda na manutenção e em quais situações um <em>retry</em> faz sentido.
+        </p>
+      </div>
+    </article>
+
+    <!-- =========================================================
+         AULA 3
+         ========================================================= -->
+    <article id="aula-3" class="bloco-aula">
+      <header class="cabecalho-aula">
+        <span class="numero-aula">Aula 3</span>
+        <h2>Gerenciamento de dependências</h2>
+      </header>
+
+      <p>
+        Aplicações modernas dependem de dezenas ou centenas de bibliotecas externas para serialização, validação, testes, acesso a dados, logs e utilitários. Um <strong>gerenciamento de dependências</strong> disciplinado garante builds reproduzíveis entre máquinas e pipelines, facilita atualizações e reduz riscos de segurança na cadeia de suprimentos de software (<em>software supply chain</em>).
+      </p>
+
+      <h3>Versionamento semântico (SemVer), lockfiles e auditoria</h3>
+      <ul>
+        <li><strong>Versionamento semântico (<code>MAJOR.MINOR.PATCH</code>):</strong> mudanças em <code>MAJOR</code> podem quebrar compatibilidade; <code>MINOR</code> adiciona funcionalidades compatíveis; <code>PATCH</code> traz correções de bugs/segurança compatíveis.</li>
+        <li><strong>Arquivo de bloqueio (<em>lockfile</em>, como <code>package-lock.json</code>, <code>poetry.lock</code> ou <code>requirements</code> fixado):</strong> registra as versões exatas resolvidas da árvore de dependências (inclusive transitivas), garantindo que todos os ambientes instalem o mesmo conjunto testado.</li>
+        <li><strong>Atualizações periódicas e revisão:</strong> manter pacotes muito antigos acumula dívida técnica e vulnerabilidades conhecidas; atualizar gradualmente com testes automatizados evita saltos bruscos de versão.</li>
+        <li><strong>Critério na escolha de pacotes:</strong> avalie manutenção ativa, licença compatível, tamanho/impacto, reputação e necessidade real antes de adicionar uma nova dependência ao projeto.</li>
+      </ul>
+
+      <div class="nota-conceitual">
+        <strong>Menos dependências desnecessárias, mais controle</strong>
+        Cada biblioteca adicionada passa a fazer parte da superfície de manutenção e risco do seu projeto. Antes de instalar um pacote para uma tarefa trivial de poucas linhas, avalie se a linguagem/framework já resolve de forma limpa e segura.
+      </div>
+
+      <div class="atividade-pratica">
+        <h4>Atividade Prática — Aula 3</h4>
+        <p>
+          Explique a função de um <em>lockfile</em> na reprodutibilidade de builds entre a máquina do desenvolvedor e o pipeline de CI/CD, o que significa alterar o número <code>MAJOR</code> em um pacote seguindo SemVer e quais critérios você avaliaria antes de incluir uma nova biblioteca externa.
+        </p>
+      </div>
+    </article>
+
+    <div class="navegacao-topo-aula">
+      <a href="index.html" class="link-voltar">&larr; Voltar ao sumário do 3º Bimestre</a>
+      <a href="#aula-1" class="link-voltar">Topo da Semana 17 &uarr;</a>
+    </div>
+
+  </main>
+
+  <footer class="rodape-principal">
+    <div class="container">
+      <p>Programação Back-End — 3º Bimestre (Semana 17) • Rafael Vainisckas Lapreza</p>
+    </div>
+  </footer>
+
+</body>
+</html>

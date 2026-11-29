@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Semana 28 — Integração e Testes de Serviços Externos</title>
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+
+  <header class="cabecalho-principal">
+    <div class="container">
+      <span class="etiqueta-disciplina">Programação Back-End • 4º Bimestre • Rafael Vainisckas Lapreza</span>
+      <h1>Semana 28 (S28): Integração e Testes de Serviços Externos</h1>
+      <p class="subtitulo-cabecalho">
+        Validação de contratos e fluxos em testes de integração com APIs, avaliação de capacidade com testes de carga e performance e acompanhamento contínuo de APIs em produção.
+      </p>
+    </div>
+  </header>
+
+  <nav class="nav-bimestres" aria-label="Navegação por Bimestre">
+    <div class="container">
+      <ul>
+        <li><a href="../index.html">1º Bimestre</a></li>
+        <li><a href="../2b/index.html">2º Bimestre</a></li>
+        <li><a href="../3b/index.html">3º Bimestre</a></li>
+        <li><a href="index.html" class="ativo">4º Bimestre</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <main class="container">
+
+    <div class="navegacao-topo-aula">
+      <a href="index.html" class="link-voltar">&larr; Voltar ao sumário do 4º Bimestre</a>
+      <span>Módulo S28 • 3 Aulas</span>
+    </div>
+
+    <aside class="indice-rapido-aulas" aria-label="Índice das aulas da semana">
+      <span>Conteúdo desta página:</span>
+      <ul>
+        <li><a href="#aula-1">Aula 1: Testes de integração com APIs - Aula complementar</a></li>
+        <li><a href="#aula-2">Aula 2: Testes de carga e performance - Aula complementar</a></li>
+        <li><a href="#aula-3">Aula 3: Monitoramento de APIs em produção - Aula complementar</a></li>
+      </ul>
+    </aside>
+
+    <!-- =========================================================
+         AULA 1
+         ========================================================= -->
+    <article id="aula-1" class="bloco-aula">
+      <header class="cabecalho-aula">
+        <span class="numero-aula">Aula 1</span>
+        <h2>Testes de integração com APIs - Aula complementar</h2>
+      </header>
+
+      <p>
+        Enquanto testes unitários verificam funções ou classes isoladas, os <strong>testes de integração com APIs</strong> validam a colaboração real entre camadas da aplicação — rotas HTTP, middlewares, serialização JSON, banco de dados, filas e integrações com serviços externos — garantindo que o contrato funcione ponta a ponta.
+      </p>
+
+      <h3>Estratégias de teste de integração e isolamento de dependências</h3>
+      <ul>
+        <li><strong>Testes HTTP contra a aplicação real (com banco de teste):</strong> disparam requisições reais (<code>GET</code>, <code>POST</code>, <code>PUT</code>, <code>PATCH</code>, <code>DELETE</code>) e conferem status HTTP, cabeçalhos, formato do corpo e efeito persistido no banco de dados.</li>
+        <li><strong>Simulação controlada de serviços externos (<em>Mock / Stub / WireMock</em>):</strong> em vez de depender de APIs externas instáveis, pagas ou com limite de taxa durante cada execução do CI, simule respostas de sucesso, timeout, erro <code>429</code> ou falha <code>503</code> para testar como seu sistema reage.</li>
+        <li><strong>Testes de contrato (<em>Contract Testing</em>):</strong> verificam se produtor e consumidor de uma API continuam compatíveis quanto a campos obrigatórios, tipos, códigos de status e formatos de erro.</li>
+        <li><strong>Preparação e limpeza de estado:</strong> garanta dados iniciais determinísticos e limpeza/isolamento entre testes para que a ordem de execução não cause falsos positivos ou falsos negativos.</li>
+      </ul>
+
+      <pre><code>// Exemplo ilustrativo de teste de integração de endpoint com simulação de serviço externo
+async function testarCriacaoPedidoComGateway(assert, { clienteHttp, stubGatewayPagamento }) {
+  stubGatewayPagamento.responderSucesso({ transacaoId: 'TX-9981', status: 'APROVADO' });
+
+  const resposta = await clienteHttp.post('/api/v1/pedidos', {
+    itemId: 'SKU-10',
+    quantidade: 2,
+    tokenPagamento: 'tok_teste_valido'
+  });
+
+  assert.strictEqual(resposta.status, 201);
+  assert.strictEqual(resposta.body.statusPagamento, 'APROVADO');
+}</code></pre>
+
+      <div class="nota-conceitual">
+        <strong>Teste também os cenários de falha da API externa</strong>
+        Não basta testar o caminho feliz com resposta <code>200</code>/<code>201</code>: valide como sua API se comporta quando o serviço externo demora além do timeout, retorna <code>400</code>/<code>401</code>, estoura o <em>rate limit</em> (<code>429</code>) ou fica fora do ar (<code>502</code>/<code>503</code>).
+      </div>
+
+      <div class="atividade-pratica">
+        <h4>Atividade Prática — Aula 1</h4>
+        <p>
+          Escreva um roteiro de casos de teste de integração para um endpoint <code>POST /api/v1/reservas</code> que consulta um serviço externo de disponibilidade, cobrindo sucesso, validação inválida (<code>400</code>), indisponibilidade do serviço externo e prevenção de duplicidade.
+        </p>
+      </div>
+    </article>
+
+    <!-- =========================================================
+         AULA 2
+         ========================================================= -->
+    <article id="aula-2" class="bloco-aula">
+      <header class="cabecalho-aula">
+        <span class="numero-aula">Aula 2</span>
+        <h2>Testes de carga e performance - Aula complementar</h2>
+      </header>
+
+      <p>
+        Uma API pode responder em 20 ms com um usuário simultâneo e degradação severa quando dezenas ou centenas de clientes concorrentes acessam endpoints pesados ao mesmo tempo. Os <strong>testes de carga e performance</strong> avaliam latência, vazão (<em>throughput</em>), taxa de erro e consumo de recursos sob pressão.
+      </p>
+
+      <h3>Métricas essenciais e tipos de teste de desempenho</h3>
+      <table class="tabela-tecnica">
+        <thead>
+          <tr>
+            <th>Métrica / Modalidade</th>
+            <th>O Que Mede</th>
+            <th>Como Interpretar</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Latência (p50, p95, p99)</strong></td>
+            <td>Tempo de resposta observado; percentis p95 e p99 mostram a experiência das requisições mais lentas</td>
+            <td>Médias escondem caudas longas; monitore p95/p99 para identificar gargalos de banco, lock ou rede</td>
+          </tr>
+          <tr>
+            <td><strong>Throughput (RPS / req/s) e Taxa de Erro</strong></td>
+            <td>Quantidade de requisições atendidas por segundo e percentual de falhas HTTP/timeout</td>
+            <td>Ao elevar a carga, observe o ponto em que a latência dispara ou os erros ultrapassam o aceitável</td>
+          </tr>
+          <tr>
+            <td><strong>Carga (<em>Load</em>), Estresse (<em>Stress</em>) e Pico (<em>Spike</em>)</strong></td>
+            <td><em>Load</em> valida operação esperada; <em>Stress</em> busca o limite de ruptura; <em>Spike</em> avalia saltos bruscos de tráfego</td>
+            <td>Permite dimensionar instâncias, pool de conexões, cache e políticas de <em>rate limiting</em></td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h3>Cuidados ao executar testes de desempenho</h3>
+      <ul>
+        <li><strong>Execute em ambiente isolado e com autorização:</strong> nunca rode testes de carga agressivos contra ambientes de produção compartilhados ou serviços de terceiros sem planejamento e permissão explícita.</li>
+        <li><strong>Observe infraestrutura e banco simultaneamente:</strong> acompanhe CPU, memória, garbage collection/event loop, pool de conexões do banco e consultas lentas durante a execução do teste.</li>
+        <li><strong>Estabeleça critérios objetivos de aprovação:</strong> defina previamente metas de latência (ex.: <code>p95 &lt; 300 ms</code>) e taxa de erro (ex.: <code>&lt; 0,5%</code>) para comparar evoluções entre versões.</li>
+      </ul>
+
+      <div class="nota-conceitual">
+        <strong>O gargalo costuma estar fora do código da rota</strong>
+        Em muitas APIs, a lentidão sob carga vem de consultas SQL sem índice, ausência de paginação ou cache, esgotamento do pool de conexões com o banco ou chamadas síncronas bloqueantes a serviços externos.
+      </div>
+
+      <div class="atividade-pratica">
+        <h4>Atividade Prática — Aula 2</h4>
+        <p>
+          Explique por que analisar apenas a latência média de uma API pode mascarar problemas percebidos pelos usuários, e descreva como você investigaria uma queda de desempenho durante um teste de carga no endpoint <code>GET /api/v1/relatorios</code>.
+        </p>
+      </div>
+    </article>
+
+    <!-- =========================================================
+         AULA 3
+         ========================================================= -->
+    <article id="aula-3" class="bloco-aula">
+      <header class="cabecalho-aula">
+        <span class="numero-aula">Aula 3</span>
+        <h2>Monitoramento de APIs em produção - Aula complementar</h2>
+      </header>
+
+      <p>
+        Mesmo após testes de integração e carga, o tráfego real em produção traz padrões imprevistos, variações de rede e dependências externas sujeitas a oscilações. O <strong>monitoramento de APIs em produção</strong> acompanha continuamente a saúde dos endpoints, a disponibilidade e a experiência do consumidor.
+      </p>
+
+      <h3>Os Quatro Sinais de Ouro, health checks e alertas acionáveis</h3>
+      <ul>
+        <li><strong>Latência:</strong> tempo gasto para atender requisições bem-sucedidas vs. requisições com erro, acompanhado por rota e método HTTP.</li>
+        <li><strong>Tráfego:</strong> volume de requisições por segundo e distribuição por endpoint, versão de API ou consumidor.</li>
+        <li><strong>Erros:</strong> taxa de respostas <code>5xx</code> (falhas do servidor/dependências) e picos anômalos de <code>4xx</code> (como falhas de autenticação, validação ou <code>429</code>).</li>
+        <li><strong>Saturação:</strong> nível de utilização dos recursos limitados (CPU, memória, fila de requisições, conexões de banco ou threads/workers).</li>
+      </ul>
+
+      <pre><code>// Exemplo de endpoint de saúde (/health/ready) verificando dependência crítica
+async function verificarProntidao(req, res, { verificarConexaoBanco }) {
+  try {
+    await verificarConexaoBanco();
+    return res.status(200).json({
+      status: 'ready',
+      timestamp: new Date().toISOString()
+    });
+  } catch (err) {
+    return res.status(503).json({
+      status: 'not_ready',
+      motivo: 'Dependência crítica indisponível',
+      timestamp: new Date().toISOString()
+    });
+  }
+}</code></pre>
+
+      <div class="nota-conceitual">
+        <strong>Alertas devem apontar para impacto real e ter passo de ação</strong>
+        Configure alertas quando houver degradação sustentada de disponibilidade, salto de erros <code>5xx</code> ou aumento crítico de latência, mantendo documentação clara (<em>runbook</em>) sobre o que verificar primeiro.
+      </div>
+
+      <div class="atividade-pratica">
+        <h4>Atividade Prática — Aula 3</h4>
+        <p>
+          Monte um painel de monitoramento essencial para uma API REST em produção indicando as métricas dos Quatro Sinais de Ouro, o comportamento esperado de um endpoint de <em>health/readiness</em> quando o banco fica indisponível e dois alertas prioritários com seus respectivos critérios de disparo.
+        </p>
+      </div>
+    </article>
+
+    <div class="navegacao-topo-aula">
+      <a href="index.html" class="link-voltar">&larr; Voltar ao sumário do 4º Bimestre</a>
+      <a href="#aula-1" class="link-voltar">Topo da Semana 28 &uarr;</a>
+    </div>
+
+  </main>
+
+  <footer class="rodape-principal">
+    <div class="container">
+      <p>Programação Back-End — 4º Bimestre (Semana 28) • Rafael Vainisckas Lapreza</p>
+    </div>
+  </footer>
+
+</body>
+</html>

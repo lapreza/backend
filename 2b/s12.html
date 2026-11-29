@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Semana 12 — Ferramentas Avançadas para Desenvolvimento Back-End</title>
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+
+  <header class="cabecalho-principal">
+    <div class="container">
+      <span class="etiqueta-disciplina">Programação Back-End • 2º Bimestre • Rafael Vainisckas Lapreza</span>
+      <h1>Semana 12 (S12): Ferramentas Avançadas para Desenvolvimento Back-End</h1>
+      <p class="subtitulo-cabecalho">
+        Empacotamento e isolamento com Docker e containers, automação com pipelines de CI/CD e observabilidade/monitoramento em produção.
+      </p>
+    </div>
+  </header>
+
+  <nav class="nav-bimestres" aria-label="Navegação por Bimestre">
+    <div class="container">
+      <ul>
+        <li><a href="../index.html">1º Bimestre</a></li>
+        <li><a href="index.html" class="ativo">2º Bimestre</a></li>
+        <li><a href="../3b/index.html">3º Bimestre</a></li>
+        <li><a href="../4b/index.html">4º Bimestre</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <main class="container">
+
+    <div class="navegacao-topo-aula">
+      <a href="index.html" class="link-voltar">&larr; Voltar ao sumário do 2º Bimestre</a>
+      <span>Módulo S12 • 3 Aulas</span>
+    </div>
+
+    <aside class="indice-rapido-aulas" aria-label="Índice das aulas da semana">
+      <span>Conteúdo desta página:</span>
+      <ul>
+        <li><a href="#aula-1">Aula 1: Docker e containers</a></li>
+        <li><a href="#aula-2">Aula 2: Integração Contínua (CI) e a Entrega Contínua (CD)</a></li>
+        <li><a href="#aula-3">Aula 3: Ferramentas de monitoramento</a></li>
+      </ul>
+    </aside>
+
+    <!-- =========================================================
+         AULA 1
+         ========================================================= -->
+    <article id="aula-1" class="bloco-aula">
+      <header class="cabecalho-aula">
+        <span class="numero-aula">Aula 1</span>
+        <h2>Docker e containers</h2>
+      </header>
+
+      <p>
+        Um problema clássico no desenvolvimento de software é o <em>"na minha máquina funciona"</em>, causado por diferenças de versão de runtime, bibliotecas do sistema operacional ou variáveis de ambiente entre a máquina do desenvolvedor e o servidor de produção. O <strong>Docker</strong> ajuda a resolver isso por meio de <strong>containers</strong>.
+      </p>
+
+      <h3>Imagens, containers, Dockerfile e volumes</h3>
+      <ul>
+        <li><strong>Imagem (<em>Image</em>):</strong> pacote imutável em camadas que contém a aplicação, runtime, dependências e instruções de execução.</li>
+        <li><strong>Container:</strong> instância em execução criada a partir de uma imagem, isolada em termos de processo, rede e sistema de arquivos, compartilhando o kernel do host (mais leve que uma máquina virtual completa para cada serviço).</li>
+        <li><strong><code>Dockerfile</code>:</strong> arquivo de instruções usado para construir uma imagem de forma reproduzível.</li>
+        <li><strong>Volumes e redes:</strong> como containers podem ser recriados ou descartados, dados persistentes (como arquivos ou bancos em desenvolvimento) devem usar volumes ou serviços dedicados, e a comunicação entre serviços utiliza redes Docker.</li>
+      </ul>
+
+      <pre><code># Exemplo simples de Dockerfile para aplicação Node.js
+FROM node:20-alpine
+
+WORKDIR /app
+
+COPY package*.json ./
+RUN npm ci --omit=dev
+
+COPY src ./src
+
+ENV PORT=3000
+EXPOSE 3000
+
+CMD ["node", "src/server.js"]</code></pre>
+
+      <pre><code># Comandos essenciais no terminal
+docker build -t minha-api-back:1.0 .
+docker run -d -p 3000:3000 --env-file .env --name api-back minha-api-back:1.0
+docker ps
+docker logs -f api-back</code></pre>
+
+      <div class="nota-conceitual">
+        <strong>Use <code>.dockerignore</code> e evite rodar como root sem necessidade</strong>
+        Inclua <code>node_modules</code>, <code>.venv</code>, <code>.git</code>, <code>.env</code> e arquivos temporários no <code>.dockerignore</code> para tornar o build mais rápido, evitar vazar segredos no contexto de build e reduzir o tamanho da imagem final.
+      </div>
+
+      <div class="atividade-pratica">
+        <h4>Atividade Prática — Aula 1</h4>
+        <p>
+          Explique a diferença entre uma <em>imagem Docker</em> e um <em>container</em> em execução, escreva um <code>Dockerfile</code> e um <code>.dockerignore</code> para uma aplicação back-end simples e descreva por que dados críticos não devem depender apenas do sistema de arquivos efêmero do container.
+        </p>
+      </div>
+    </article>
+
+    <!-- =========================================================
+         AULA 2
+         ========================================================= -->
+    <article id="aula-2" class="bloco-aula">
+      <header class="cabecalho-aula">
+        <span class="numero-aula">Aula 2</span>
+        <h2>Integração Contínua (CI) e a Entrega Contínua (CD)</h2>
+      </header>
+
+      <p>
+        Realizar testes manuais demorados ou publicar código em produção por meio de passos manuais sujeitos a esquecimento aumenta o risco de regressões e falhas. <strong>CI (<em>Continuous Integration</em>)</strong> e <strong>CD (<em>Continuous Delivery</em> / <em>Continuous Deployment</em>)</strong> automatizam a validação e a entrega do código de forma repetível.
+      </p>
+
+      <h3>Como funciona um pipeline de CI/CD</h3>
+      <ol>
+        <li><strong>Disparo por evento no repositório:</strong> cada <em>push</em> ou <em>Pull Request</em> aciona um pipeline automatizado (por exemplo, em GitHub Actions, GitLab CI ou ferramentas equivalentes).</li>
+        <li><strong>Etapa de CI (Integração Contínua):</strong> instala dependências, executa linters/verificações estáticas e roda a suíte de testes automatizados para detectar problemas cedo antes de integrar ou avançar.</li>
+        <li><strong>Build e empacotamento:</strong> compila artefatos ou gera/publica a imagem de container versionada.</li>
+        <li><strong>Etapa de CD (Entrega / Implantação Contínua):</strong> prepara ou realiza o deploy para ambientes de homologação/produção com critérios de segurança e rollback.</li>
+      </ol>
+
+      <pre><code># Exemplo ilustrativo de workflow de CI (conceito em YAML)
+name: CI Back-End
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+
+jobs:
+  testar:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Baixar código
+        uses: actions/checkout@v4
+      - name: Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Instalar dependências
+        run: npm ci
+      - name: Executar testes
+        run: npm test</code></pre>
+
+      <div class="nota-conceitual">
+        <strong>Pipelines rápidos e confiáveis geram confiança</strong>
+        Se os testes automatizados no pipeline falham por instabilidade aleatória (<em>flaky tests</em>) ou levam muito tempo, a equipe passa a ignorar alertas. Mantenha o pipeline objetivo, reprodutível e sem segredos hardcoded no arquivo de workflow.
+      </div>
+
+      <div class="atividade-pratica">
+        <h4>Atividade Prática — Aula 2</h4>
+        <p>
+          Desenhe as etapas de um pipeline de CI/CD para uma API back-end: o que deve rodar a cada <em>Pull Request</em>, o que acontece ao mesclar na branch principal e qual estratégia ajuda a reverter rapidamente caso um deploy apresente falhas em produção.
+        </p>
+      </div>
+    </article>
+
+    <!-- =========================================================
+         AULA 3
+         ========================================================= -->
+    <article id="aula-3" class="bloco-aula">
+      <header class="cabecalho-aula">
+        <span class="numero-aula">Aula 3</span>
+        <h2>Ferramentas de monitoramento</h2>
+      </header>
+
+      <p>
+        Colocar uma aplicação no ar é apenas o começo: em produção, erros inesperados, lentidão em endpoints, picos de uso de memória/CPU ou indisponibilidade de dependências podem ocorrer a qualquer hora. <strong>Monitoramento e observabilidade</strong> permitem enxergar a saúde do sistema e diagnosticar incidentes com base em evidências.
+      </p>
+
+      <h3>Os três pilares da observabilidade e alertas úteis</h3>
+      <ul>
+        <li><strong>Logs (registros de eventos):</strong> eventos discretos gerados pela aplicação (erros, falhas de integração, requisições relevantes). Logs estruturados (como JSON) com data/hora, nível, contexto e identificador de requisição facilitam buscas e correlação.</li>
+        <li><strong>Métricas:</strong> medições numéricas agregadas ao longo do tempo — como taxa de requisições, latência (p95/p99), taxa de erro HTTP (4xx/5xx), utilização de CPU, memória e conexões de banco.</li>
+        <li><strong>Traces (rastreamento distribuído):</strong> acompanham o percurso de uma requisição através de múltiplos serviços, bancos ou filas para identificar onde o tempo está sendo gasto.</li>
+      </ul>
+
+      <table class="tabela-tecnica">
+        <thead>
+          <tr>
+            <th>Sinal / Ferramenta</th>
+            <th>O que responde</th>
+            <th>Cuidado importante</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Logs estruturados</strong></td>
+            <td>O que aconteceu e em qual contexto específico?</td>
+            <td>Nunca registrar senhas, tokens, cartões ou dados sensíveis em claro</td>
+          </tr>
+          <tr>
+            <td><strong>Métricas e dashboards</strong></td>
+            <td>O sistema está rápido, saudável ou degradando com o tempo?</td>
+            <td>Configurar alertas acionáveis (evitar alertas ruidosos que ninguém lê)</td>
+          </tr>
+          <tr>
+            <td><strong>Health checks (<code>/health</code>)</strong></td>
+            <td>A instância está viva e capaz de atender / acessar dependências críticas?</td>
+            <td>Diferenciar verificação de processo vivo de prontidão para receber tráfego</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="nota-conceitual">
+        <strong>Monitorar não é só ver gráficos</strong>
+        Métricas e logs só entregam valor quando ajudam a responder rápido: o que quebrou, qual o impacto para os usuários, qual deploy ou dependência está associado e como mitigar o problema.
+      </div>
+
+      <div class="atividade-pratica">
+        <h4>Atividade Prática — Aula 3</h4>
+        <p>
+          Escolha um serviço back-end em produção e defina: (a) três métricas essenciais para acompanhar, (b) quais informações devem constar em um log de erro útil sem expor dados sensíveis e (c) um critério de alerta que indique degradação real do serviço.
+        </p>
+      </div>
+    </article>
+
+    <div class="navegacao-topo-aula">
+      <a href="index.html" class="link-voltar">&larr; Voltar ao sumário do 2º Bimestre</a>
+      <a href="#aula-1" class="link-voltar">Topo da Semana 12 &uarr;</a>
+    </div>
+
+  </main>
+
+  <footer class="rodape-principal">
+    <div class="container">
+      <p>Programação Back-End — 2º Bimestre (Semana 12) • Rafael Vainisckas Lapreza</p>
+    </div>
+  </footer>
+
+</body>
+</html>

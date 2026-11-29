@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Semana 9 — Desenvolvimento de APIs</title>
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+
+  <header class="cabecalho-principal">
+    <div class="container">
+      <span class="etiqueta-disciplina">Programação Back-End • 2º Bimestre • Rafael Vainisckas Lapreza</span>
+      <h1>Semana 9 (S9): Desenvolvimento de APIs</h1>
+      <p class="subtitulo-cabecalho">
+        Construção de APIs RESTful maduras, fundamentos e consultas em GraphQL e boas práticas de segurança na proteção de dados em APIs.
+      </p>
+    </div>
+  </header>
+
+  <nav class="nav-bimestres" aria-label="Navegação por Bimestre">
+    <div class="container">
+      <ul>
+        <li><a href="../index.html">1º Bimestre</a></li>
+        <li><a href="index.html" class="ativo">2º Bimestre</a></li>
+        <li><a href="../3b/index.html">3º Bimestre</a></li>
+        <li><a href="../4b/index.html">4º Bimestre</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <main class="container">
+
+    <div class="navegacao-topo-aula">
+      <a href="index.html" class="link-voltar">&larr; Voltar ao sumário do 2º Bimestre</a>
+      <span>Módulo S9 • 3 Aulas</span>
+    </div>
+
+    <aside class="indice-rapido-aulas" aria-label="Índice das aulas da semana">
+      <span>Conteúdo desta página:</span>
+      <ul>
+        <li><a href="#aula-1">Aula 1: RESTful APIs</a></li>
+        <li><a href="#aula-2">Aula 2: GraphQL</a></li>
+        <li><a href="#aula-3">Aula 3: Segurança em APIs</a></li>
+      </ul>
+    </aside>
+
+    <!-- =========================================================
+         AULA 1
+         ========================================================= -->
+    <article id="aula-1" class="bloco-aula">
+      <header class="cabecalho-aula">
+        <span class="numero-aula">Aula 1</span>
+        <h2>RESTful APIs</h2>
+      </header>
+
+      <p>
+        Uma API <strong>RESTful</strong> aplica de forma consistente os princípios do estilo arquitetural REST sobre o protocolo HTTP. Mais do que apenas expor rotas que devolvem JSON, um bom design RESTful respeita a semântica dos métodos HTTP, a organização dos recursos, a previsibilidade dos códigos de status e o tratamento adequado de filtros, paginação e erros.
+      </p>
+
+      <h3>Boas práticas de modelagem de recursos, filtros e paginação</h3>
+      <p>
+        Em APIs que crescem com o tempo, padronizar parâmetros de consulta e paginação evita respostas gigantescas e facilita o consumo por aplicações web e móveis:
+      </p>
+      <ul>
+        <li><strong>Recursos e sub-recursos:</strong> use substantivos no plural (<code>/api/v1/clientes</code>, <code>/api/v1/clientes/15/pedidos</code>) e evite aninhamentos excessivos que tornem URLs rígidas.</li>
+        <li><strong>Filtros, ordenação e paginação:</strong> utilize <em>query strings</em> como <code>?status=ativo&amp;pagina=2&amp;limite=20&amp;ordenarPor=nome</code> para limitar o volume retornado e padronizar o metadado de paginação.</li>
+        <li><strong>PUT vs. PATCH:</strong> <code>PUT</code> costuma representar substituição completa de um recurso, enquanto <code>PATCH</code> aplica atualização parcial apenas dos campos informados.</li>
+      </ul>
+
+      <pre><code>// Exemplo de resposta paginada e estruturada em API RESTful
+{
+  "dados": [
+    { "id": 21, "nome": "Teclado Mecânico", "ativo": true },
+    { "id": 22, "nome": "Monitor 24\"", "ativo": true }
+  ],
+  "paginacao": {
+    "paginaAtual": 2,
+    "itensPorPagina": 20,
+    "totalItens": 45,
+    "totalPaginas": 3
+  }
+}</code></pre>
+
+      <div class="nota-conceitual">
+        <strong>Padronize o formato de erros da API</strong>
+        Quando ocorrer falha de validação (<code>400</code> ou <code>422</code>), ausência de recurso (<code>404</code>) ou conflito de estado (<code>409</code>), retorne um objeto de erro coerente (por exemplo, <code>codigo</code>, <code>mensagem</code> e <code>detalhes</code> de campos inválidos), sem vazar stack traces internos.
+      </div>
+
+      <div class="atividade-pratica">
+        <h4>Atividade Prática — Aula 1</h4>
+        <p>
+          Desenhe o conjunto de rotas, parâmetros de consulta e respostas (incluindo paginação e erro de validação) para um recurso <code>cursos</code> com busca por termo, filtro por modalidade e criação/atualização parcial.
+        </p>
+      </div>
+    </article>
+
+    <!-- =========================================================
+         AULA 2
+         ========================================================= -->
+    <article id="aula-2" class="bloco-aula">
+      <header class="cabecalho-aula">
+        <span class="numero-aula">Aula 2</span>
+        <h2>GraphQL</h2>
+      </header>
+
+      <p>
+        <strong>GraphQL</strong> é uma linguagem de consulta e runtime para APIs em que o cliente especifica exatamente quais campos e relacionamentos deseja receber em uma requisição, em vez de depender de múltiplos endpoints fixos com estruturas pré-definidas como ocorre frequentemente no REST tradicional.
+      </p>
+
+      <h3>Schema, Queries, Mutations e Resolvers</h3>
+      <p>
+        Uma API GraphQL é organizada em torno de um <strong>Schema</strong> tipado (SDL — <em>Schema Definition Language</em>) e de funções <strong>Resolvers</strong> que buscam ou alteram os dados para cada campo solicitado:
+      </p>
+      <ul>
+        <li><strong>Type System / Schema:</strong> define os tipos de dados, campos, nulabilidade (<code>!</code> indica campo não nulo) e as operações disponíveis.</li>
+        <li><strong>Query:</strong> operação de leitura de dados (equivalente conceitual a consultas <code>GET</code>), permitindo selecionar apenas os campos necessários.</li>
+        <li><strong>Mutation:</strong> operação de escrita/alteração de estado (criar, atualizar ou excluir registros).</li>
+        <li><strong>Resolver:</strong> função responsável por resolver o valor de um campo ou executar uma mutation.</li>
+      </ul>
+
+      <pre><code># Exemplo de Schema GraphQL
+type Autor {
+  id: ID!
+  nome: String!
+  livros: [Livro!]!
+}
+
+type Livro {
+  id: ID!
+  titulo: String!
+  ano: Int
+  autor: Autor!
+}
+
+type Query {
+  livros: [Livro!]!
+  livro(id: ID!): Livro
+}
+
+type Mutation {
+  criarLivro(titulo: String!, ano: Int, autorId: ID!): Livro!
+}</code></pre>
+
+      <pre><code># Exemplo de Query solicitando apenas os campos necessários
+query {
+  livros {
+    id
+    titulo
+    autor {
+      nome
+    }
+  }
+}</code></pre>
+
+      <table class="tabela-tecnica">
+        <thead>
+          <tr>
+            <th>Aspecto</th>
+            <th>REST</th>
+            <th>GraphQL</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Seleção de campos</strong></td>
+            <td>Definida pelo endpoint/servidor (risco de over-fetching ou under-fetching)</td>
+            <td>Definida pelo cliente na query (busca exatamente os campos pedidos)</td>
+          </tr>
+          <tr>
+            <td><strong>Endpoints e status HTTP</strong></td>
+            <td>Múltiplas rotas por recurso e uso amplo de códigos de status HTTP</td>
+            <td>Tipicamente um endpoint único (ex.: <code>/graphql</code>) com schema fortemente tipado</td>
+          </tr>
+          <tr>
+            <td><strong>Cache e consultas aninhadas</strong></td>
+            <td>Cache HTTP nativo por URL/método é mais direto</td>
+            <td>Exige atenção a consultas aninhadas profundas, limite de complexidade e problema N+1 nos resolvers</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="nota-conceitual">
+        <strong>Atenção à complexidade de consultas no GraphQL</strong>
+        Como o cliente monta a estrutura da query, consultas aninhadas muito profundas ou repetição de buscas em resolvers (N+1) podem sobrecarregar o banco. Utilize loaders em lote (como DataLoader) e limites de profundidade/complexidade quando necessário.
+      </div>
+
+      <div class="atividade-pratica">
+        <h4>Atividade Prática — Aula 2</h4>
+        <p>
+          Escreva um pequeno schema GraphQL para <code>Projeto</code> e <code>Tarefa</code> (onde cada tarefa pertence a um projeto), monte uma <code>query</code> que traga o título do projeto e apenas o título e status de suas tarefas, e explique o papel dos <em>resolvers</em> na execução dessa consulta.
+        </p>
+      </div>
+    </article>
+
+    <!-- =========================================================
+         AULA 3
+         ========================================================= -->
+    <article id="aula-3" class="bloco-aula">
+      <header class="cabecalho-aula">
+        <span class="numero-aula">Aula 3</span>
+        <h2>Segurança em APIs</h2>
+      </header>
+
+      <p>
+        APIs expõem interfaces programáticas que podem ser consumidas por navegadores, aplicativos móveis, integrações automatizadas e scripts maliciosos. Proteger os dados em trânsito, validar rigorosamente as entradas, controlar acessos e aplicar limites de uso são medidas indispensáveis no desenvolvimento de APIs.
+      </p>
+
+      <h3>HTTPS/TLS, CORS, Rate Limiting e validação estrita</h3>
+      <ul>
+        <li><strong>HTTPS / TLS obrigatório:</strong> impede interceptação e alteração de tokens, credenciais e dados trafegados pela rede.</li>
+        <li><strong>CORS (<em>Cross-Origin Resource Sharing</em>):</strong> mecanismo de segurança dos navegadores que controla quais origens (domínios) podem fazer requisições cross-origin a uma API. Configure origens permitidas de forma explícita em vez de liberar <code>*</code> indiscriminadamente em APIs com credenciais.</li>
+        <li><strong>Rate Limiting (limitação de taxa):</strong> restringe o número de requisições por IP, chave ou usuário em um intervalo de tempo para mitigar força bruta, raspagem abusiva e sobrecarga.</li>
+        <li><strong>Validação e sanitização de schema:</strong> valide tipos, comprimentos, formatos e campos permitidos logo na entrada; rejeite campos inesperados ou payloads inválidos antes de atingir regras de negócio ou banco.</li>
+      </ul>
+
+      <pre><code>// Exemplo conceitual de controle simples de rate limit em memória por chave (ex.: IP)
+function criarRateLimiter({ janelaMs = 60000, maxRequisicoes = 60 }) {
+  const registros = new Map();
+
+  return (req, res, next) =&gt; {
+    const chave = req.ip || 'desconhecido';
+    const agora = Date.now();
+    const entrada = registros.get(chave);
+
+    if (!entrada || agora - entrada.inicio &gt; janelaMs) {
+      registros.set(chave, { inicio: agora, contador: 1 });
+      return next();
+    }
+
+    if (entrada.contador &gt;= maxRequisicoes) {
+      return res.status(429).json({
+        erro: 'Muitas requisições em pouco tempo. Tente novamente em instantes.'
+      });
+    }
+
+    entrada.contador += 1;
+    return next();
+  };
+}</code></pre>
+
+      <div class="nota-conceitual">
+        <strong>Boas práticas na proteção de dados sensíveis</strong>
+        Não retorne dados sensíveis desnecessários em respostas de API (como hashes de senha, tokens internos ou campos privados de outros usuários), evite expor detalhes internos de arquitetura em mensagens de erro e revise permissões em cada endpoint (autenticação não garante autorização).
+      </div>
+
+      <div class="atividade-pratica">
+        <h4>Atividade Prática — Aula 3</h4>
+        <p>
+          Liste quatro ameaças ou falhas comuns em APIs web e descreva para cada uma: (a) como ela pode ser explorada e (b) qual medida técnica no back-end ajuda a preveni-la ou mitigar seu impacto.
+        </p>
+      </div>
+    </article>
+
+    <div class="navegacao-topo-aula">
+      <a href="index.html" class="link-voltar">&larr; Voltar ao sumário do 2º Bimestre</a>
+      <a href="#aula-1" class="link-voltar">Topo da Semana 9 &uarr;</a>
+    </div>
+
+  </main>
+
+  <footer class="rodape-principal">
+    <div class="container">
+      <p>Programação Back-End — 2º Bimestre (Semana 9) • Rafael Vainisckas Lapreza</p>
+    </div>
+  </footer>
+
+</body>
+</html>

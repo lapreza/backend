@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Semana 26 — Segurança e Manutenção de Servidores Web</title>
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+
+  <header class="cabecalho-principal">
+    <div class="container">
+      <span class="etiqueta-disciplina">Programação Back-End • 4º Bimestre • Rafael Vainisckas Lapreza</span>
+      <h1>Semana 26 (S26): Segurança e Manutenção de Servidores Web</h1>
+      <p class="subtitulo-cabecalho">
+        Gestão disciplinada de atualizações e patches de segurança, estratégias de backup e recuperação de dados e resposta estruturada a crises e incidentes.
+      </p>
+    </div>
+  </header>
+
+  <nav class="nav-bimestres" aria-label="Navegação por Bimestre">
+    <div class="container">
+      <ul>
+        <li><a href="../index.html">1º Bimestre</a></li>
+        <li><a href="../2b/index.html">2º Bimestre</a></li>
+        <li><a href="../3b/index.html">3º Bimestre</a></li>
+        <li><a href="index.html" class="ativo">4º Bimestre</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <main class="container">
+
+    <div class="navegacao-topo-aula">
+      <a href="index.html" class="link-voltar">&larr; Voltar ao sumário do 4º Bimestre</a>
+      <span>Módulo S26 • 3 Aulas</span>
+    </div>
+
+    <aside class="indice-rapido-aulas" aria-label="Índice das aulas da semana">
+      <span>Conteúdo desta página:</span>
+      <ul>
+        <li><a href="#aula-1">Aula 1: Atualizações e patches de segurança</a></li>
+        <li><a href="#aula-2">Aula 2: Backup e recuperação de dados</a></li>
+        <li><a href="#aula-3">Aula 3: Gestão de crises e incidentes</a></li>
+      </ul>
+    </aside>
+
+    <!-- =========================================================
+         AULA 1
+         ========================================================= -->
+    <article id="aula-1" class="bloco-aula">
+      <header class="cabecalho-aula">
+        <span class="numero-aula">Aula 1</span>
+        <h2>Atualizações e patches de segurança</h2>
+      </header>
+
+      <p>
+        Vulnerabilidades em sistemas operacionais, servidores web, runtimes e bibliotecas de terceiros são descobertas continuamente. Uma política estruturada de <strong>gestão de patches e atualizações</strong> garante que correções críticas sejam aplicadas com rapidez sem comprometer a estabilidade do ambiente de produção.
+      </p>
+
+      <h3>Inventário, priorização por criticidade e ciclo de aplicação</h3>
+      <ul>
+        <li><strong>Inventário e SBOM (<em>Software Bill of Materials</em>):</strong> mantenha visibilidade clara das versões de sistema operacional, servidor HTTP, runtime (Node, Python, Java) e pacotes utilizados em cada serviço.</li>
+        <li><strong>Priorização baseada em risco e exposição:</strong> avalie a severidade (CVSS), se a falha afeta componentes expostos diretamente à internet e se há exploração ativa conhecida antes de definir o prazo de remediação.</li>
+        <li><strong>Validação em homologação e rollout gradual:</strong> teste atualizações em ambiente espelho com suíte automatizada e aplique em produção com <em>rolling update</em> ou <em>blue-green deployment</em>, preservando plano imediato de rollback.</li>
+        <li><strong>Reconstrução imutável de imagens:</strong> em ambientes containerizados, prefira atualizar a imagem base, reconstruir o artefato e substituir instâncias em vez de aplicar alterações manuais dentro de containers em execução.</li>
+      </ul>
+
+      <pre><code># Exemplo de fluxo básico de auditoria e atualização controlada em container/imagem
+# 1. Atualizar índice e pacotes de segurança da imagem base no Dockerfile
+# FROM node:22-bookworm-slim
+# RUN apt-get update &amp;&amp; apt-get upgrade -y --no-install-recommends &amp;&amp; rm -rf /var/lib/apt/lists/*
+
+# 2. Verificar dependências da aplicação no pipeline antes do build
+npm audit --audit-level=high</code></pre>
+
+      <div class="nota-conceitual">
+        <strong>Adiar atualizações acumula dívida de segurança e de compatibilidade</strong>
+        Ficar muitas versões atrás de um framework ou runtime torna uma correção emergencial muito mais arriscada, pois obriga a atravessar múltiplas mudanças incompatíveis sob pressão.
+      </div>
+
+      <div class="atividade-pratica">
+        <h4>Atividade Prática — Aula 1</h4>
+        <p>
+          Elabore um procedimento operacional de 4 etapas para aplicar um patch crítico de segurança em uma API em produção, cobrindo triagem de impacto, validação prévia, implantação sem indisponibilidade e critério de rollback.
+        </p>
+      </div>
+    </article>
+
+    <!-- =========================================================
+         AULA 2
+         ========================================================= -->
+    <article id="aula-2" class="bloco-aula">
+      <header class="cabecalho-aula">
+        <span class="numero-aula">Aula 2</span>
+        <h2>Backup e recuperação de dados</h2>
+      </header>
+
+      <p>
+        Falhas de hardware, exclusões acidentais, corrupção lógica após deploy defeituoso ou ataques de ransomware exigem que a organização disponha de cópias confiáveis e de um processo testado de <strong>backup e recuperação de dados</strong>. Backup que nunca foi restaurado em teste não oferece garantia real de continuidade.
+      </p>
+
+      <h3>RPO, RTO, regra 3-2-1 e tipos de backup</h3>
+      <table class="tabela-tecnica">
+        <thead>
+          <tr>
+            <th>Conceito / Estratégia</th>
+            <th>Significado Prático</th>
+            <th>Impacto no Planejamento</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>RPO (<em>Recovery Point Objective</em>)</strong></td>
+            <td>Quantidade máxima tolerável de perda de dados medida em tempo (ex.: 15 minutos ou 24 horas)</td>
+            <td>Define a frequência dos backups e a necessidade de arquivamento contínuo de logs de transação (PITR)</td>
+          </tr>
+          <tr>
+            <td><strong>RTO (<em>Recovery Time Objective</em>)</strong></td>
+            <td>Tempo máximo aceitável para restabelecer o serviço e os dados após um incidente</td>
+            <td>Orienta a automação da restauração, réplicas prontas e procedimentos documentados</td>
+          </tr>
+          <tr>
+            <td><strong>Regra 3-2-1 (e imutabilidade)</strong></td>
+            <td>3 cópias dos dados, em 2 mídias/armazenamentos distintos, com pelo menos 1 fora do ambiente principal (isolada/imutável)</td>
+            <td>Protege contra falha simultânea de infraestrutura e contra exclusão maliciosa das próprias cópias</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h3>Cuidados indispensáveis com segurança e restauração</h3>
+      <ul>
+        <li><strong>Criptografia em trânsito e em repouso:</strong> proteja os arquivos de backup com criptografia forte e controle rigoroso de acesso às chaves.</li>
+        <li><strong>Simulados periódicos de restauração (<em>Restore Drills</em>):</strong> execute restaurações em ambiente isolado para verificar integridade dos dados, tempo gasto e compatibilidade de versão do banco.</li>
+        <li><strong>Isolamento de credenciais:</strong> a conta que grava backups rotineiros não deve ter permissão para apagar backups históricos imutáveis.</li>
+      </ul>
+
+      <div class="nota-conceitual">
+        <strong>Replicação não substitui backup</strong>
+        Uma réplica síncrona ou assíncrona de banco de dados reproduz quase imediatamente um <code>DELETE</code> sem <code>WHERE</code> ou uma corrupção de dados; somente backups versionados e recuperação pontual (<em>Point-in-Time Recovery</em>) permitem voltar a um estado íntegro anterior.
+      </div>
+
+      <div class="atividade-pratica">
+        <h4>Atividade Prática — Aula 2</h4>
+        <p>
+          Para um sistema de pedidos online que aceita perder no máximo 5 minutos de transações (RPO) e precisa voltar ao ar em até 30 minutos (RTO), proponha uma arquitetura de backup e recuperação explicando a frequência das cópias, o armazenamento isolado e como validar periodicamente o processo.
+        </p>
+      </div>
+    </article>
+
+    <!-- =========================================================
+         AULA 3
+         ========================================================= -->
+    <article id="aula-3" class="bloco-aula">
+      <header class="cabecalho-aula">
+        <span class="numero-aula">Aula 3</span>
+        <h2>Gestão de crises e incidentes</h2>
+      </header>
+
+      <p>
+        Quando ocorre uma indisponibilidade severa ou um incidente de segurança — como vazamento de credenciais, exploração ativa de vulnerabilidade ou comprometimento de servidor — a improviso agrava os danos. A <strong>gestão de crises e resposta a incidentes</strong> organiza a atuação técnica e a comunicação sob pressão.
+      </p>
+
+      <h3>Fases da resposta a incidentes</h3>
+      <ol>
+        <li><strong>Preparação:</strong> manter contatos de plantão, papéis definidos (líder técnico do incidente, responsável por comunicação, especialistas), runbooks atualizados e acesso aos logs centralizados.</li>
+        <li><strong>Detecção e Triagem:</strong> confirmar o incidente, classificar a severidade (P1/P2/P3), registrar a linha do tempo inicial e preservar evidências relevantes antes de sobrescrever estados.</li>
+        <li><strong>Contenção:</strong> estancar o impacto imediato — por exemplo, revogar tokens/chaves comprometidas, isolar instâncias afetadas da rede, bloquear tráfego malicioso ou ativar modo degradado controlado.</li>
+        <li><strong>Erradicação e Recuperação:</strong> eliminar a causa raiz (aplicar patch, corrigir falha de autorização, rotacionar segredos), restaurar serviços a partir de artefatos limpos e monitorar intensivamente o retorno.</li>
+        <li><strong>Pós-incidente (<em>Post-Mortem</em> sem caça às bruxas):</strong> documentar cronologia, causa raiz, o que funcionou, onde houve atraso e criar ações preventivas com responsáveis e prazos.</li>
+      </ol>
+
+      <div class="nota-conceitual">
+        <strong>Preservar evidências antes de reiniciar às cegas</strong>
+        Reiniciar imediatamente um servidor comprometido sem coletar logs, processos ativos ou snapshots pode apagar pistas essenciais para descobrir como o invasor entrou e se outros serviços foram afetados.
+      </div>
+
+      <div class="atividade-pratica">
+        <h4>Atividade Prática — Aula 3</h4>
+        <p>
+          Simule um plano de resposta imediata para o cenário em que uma chave de API de produção foi acidentalmente exposta em um repositório público e utilizada por terceiros: descreva as ações de contenção, erradicação, recuperação e os tópicos principais do relatório pós-incidente.
+        </p>
+      </div>
+    </article>
+
+    <div class="navegacao-topo-aula">
+      <a href="index.html" class="link-voltar">&larr; Voltar ao sumário do 4º Bimestre</a>
+      <a href="#aula-1" class="link-voltar">Topo da Semana 26 &uarr;</a>
+    </div>
+
+  </main>
+
+  <footer class="rodape-principal">
+    <div class="container">
+      <p>Programação Back-End — 4º Bimestre (Semana 26) • Rafael Vainisckas Lapreza</p>
+    </div>
+  </footer>
+
+</body>
+</html>

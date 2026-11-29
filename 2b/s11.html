@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Semana 11 — Segurança em Aplicações Back-End</title>
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+
+  <header class="cabecalho-principal">
+    <div class="container">
+      <span class="etiqueta-disciplina">Programação Back-End • 2º Bimestre • Rafael Vainisckas Lapreza</span>
+      <h1>Semana 11 (S11): Segurança em Aplicações Back-End</h1>
+      <p class="subtitulo-cabecalho">
+        Métodos de autenticação, autorização baseada em funções (RBAC) e estratégias de segurança em arquiteturas de microsserviços.
+      </p>
+    </div>
+  </header>
+
+  <nav class="nav-bimestres" aria-label="Navegação por Bimestre">
+    <div class="container">
+      <ul>
+        <li><a href="../index.html">1º Bimestre</a></li>
+        <li><a href="index.html" class="ativo">2º Bimestre</a></li>
+        <li><a href="../3b/index.html">3º Bimestre</a></li>
+        <li><a href="../4b/index.html">4º Bimestre</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <main class="container">
+
+    <div class="navegacao-topo-aula">
+      <a href="index.html" class="link-voltar">&larr; Voltar ao sumário do 2º Bimestre</a>
+      <span>Módulo S11 • 3 Aulas</span>
+    </div>
+
+    <aside class="indice-rapido-aulas" aria-label="Índice das aulas da semana">
+      <span>Conteúdo desta página:</span>
+      <ul>
+        <li><a href="#aula-1">Aula 1: Métodos de autenticação</a></li>
+        <li><a href="#aula-2">Aula 2: Autorização baseada em funções</a></li>
+        <li><a href="#aula-3">Aula 3: Segurança em microsserviços</a></li>
+      </ul>
+    </aside>
+
+    <!-- =========================================================
+         AULA 1
+         ========================================================= -->
+    <article id="aula-1" class="bloco-aula">
+      <header class="cabecalho-aula">
+        <span class="numero-aula">Aula 1</span>
+        <h2>Métodos de autenticação</h2>
+      </header>
+
+      <p>
+        <strong>Autenticação</strong> é o processo de verificar a identidade de um usuário, cliente ou serviço que solicita acesso ao sistema. Escolher o método adequado depende do tipo de cliente (navegador web, aplicativo móvel, API de terceiros ou comunicação entre serviços) e dos requisitos de revogação, expiração e segurança.
+      </p>
+
+      <h3>Comparativo entre métodos comuns de autenticação</h3>
+      <table class="tabela-tecnica">
+        <thead>
+          <tr>
+            <th>Método</th>
+            <th>Como funciona</th>
+            <th>Pontos de atenção</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Sessão com Cookie</strong></td>
+            <td>Servidor cria sessão e envia identificador via cookie (idealmente <code>HttpOnly</code>, <code>Secure</code>, <code>SameSite</code>)</td>
+            <td>Exige armazenamento/compartilhamento de sessão em escala e proteção contra CSRF em fluxos baseados em cookie</td>
+          </tr>
+          <tr>
+            <td><strong>Token Bearer / JWT</strong></td>
+            <td>Servidor emite token assinado (ex.: JWT) enviado no cabeçalho <code>Authorization: Bearer &lt;token&gt;</code></td>
+            <td>Exige tempo de vida curto (<em>TTL</em>), validação de assinatura/emissor/audiência e estratégia para revogação (ex.: <em>refresh token</em> rotativo)</td>
+          </tr>
+          <tr>
+            <td><strong>API Key</strong></td>
+            <td>Chave identificadora passada em cabeçalho ou parâmetro para identificar aplicação/consumidor</td>
+            <td>Mais adequada para identificação de cliente/serviço do que para identidade individual de usuário final; deve ir em header e via HTTPS</td>
+          </tr>
+          <tr>
+            <td><strong>OAuth 2.0 / OpenID Connect</strong></td>
+            <td>Delegação de autorização (OAuth 2.0) e identidade (OIDC) por meio de um provedor de identidade (<em>Identity Provider</em>)</td>
+            <td>Requer configuração correta de fluxos, escopos, redirecionamentos e validação rigorosa de tokens</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h3>Boas práticas em credenciais e tokens</h3>
+      <ul>
+        <li><strong>Armazenamento de senhas:</strong> nunca armazene senhas em texto puro; use algoritmos adequados como <code>Argon2</code> ou <code>bcrypt</code> com fator de custo ajustado.</li>
+        <li><strong>Expiração e rotação de tokens:</strong> prefira tokens de acesso de curta duração combinados com <em>refresh tokens</em> controlados para reduzir a janela de uso caso um token seja comprometido.</li>
+        <li><strong>MFA (<em>Multi-Factor Authentication</em>):</strong> adiciona fatores adicionais além da senha para elevar a segurança em contas sensíveis.</li>
+      </ul>
+
+      <div class="nota-conceitual">
+        <strong>Assinatura não é criptografia</strong>
+        Um JWT padrão codificado em Base64URL pode ser decodificado e lido por qualquer parte que tenha o token. A assinatura criptográfica garante que o conteúdo não foi adulterado sem a chave, mas não esconde dados sensíveis colocados no payload.
+      </div>
+
+      <div class="atividade-pratica">
+        <h4>Atividade Prática — Aula 1</h4>
+        <p>
+          Compare autenticação baseada em sessão com cookie e autenticação via token JWT em uma aplicação web com SPA/mobile, destacando vantagens, desafios de revogação ou escala e cuidados de segurança na transmissão e armazenamento.
+        </p>
+      </div>
+    </article>
+
+    <!-- =========================================================
+         AULA 2
+         ========================================================= -->
+    <article id="aula-2" class="bloco-aula">
+      <header class="cabecalho-aula">
+        <span class="numero-aula">Aula 2</span>
+        <h2>Autorização baseada em funções</h2>
+      </header>
+
+      <p>
+        Após autenticar quem fez a requisição, a <strong>autorização</strong> determina o que essa identidade pode acessar ou executar. A <strong>Autorização Baseada em Funções / Papéis (RBAC — <em>Role-Based Access Control</em>)</strong> associa usuários a funções (<em>roles</em>), como <code>admin</code>, <code>professor</code>, <code>editor</code> ou <code>aluno</code>, e define permissões vinculadas a essas funções.
+      </p>
+
+      <h3>Estrutura de papéis, permissões e verificação de recurso</h3>
+      <p>
+        Em sistemas bem estruturados, o RBAC pode ser modelado de forma direta (verificando o papel do usuário) ou granular (mapeando papéis a permissões específicas, como <code>artigos:criar</code>, <code>artigos:publicar</code> ou <code>usuarios:gerenciar</code>), sempre combinada com a verificação de propriedade do recurso quando aplicável.
+      </p>
+
+      <pre><code>// Exemplo de verificação granular de permissões por função (RBAC)
+const permissoesPorFuncao = {
+  aluno: ['cursos:ler', 'atividades:enviar'],
+  professor: ['cursos:ler', 'cursos:editar', 'atividades:avaliar'],
+  admin: ['cursos:ler', 'cursos:editar', 'atividades:avaliar', 'usuarios:gerenciar']
+};
+
+function exigirPermissao(permissaoNecessaria) {
+  return (req, res, next) =&gt; {
+    const funcao = req.usuario?.role;
+    const permissoes = permissoesPorFuncao[funcao] || [];
+
+    if (!permissoes.includes(permissaoNecessaria)) {
+      return res.status(403).json({
+        erro: 'Permissão insuficiente para executar esta operação'
+      });
+    }
+
+    return next();
+  };
+}</code></pre>
+
+      <h3>Falhas comuns de autorização</h3>
+      <ul>
+        <li><strong>Confiar apenas no front-end:</strong> ocultar botões ou menus na interface não impede chamadas diretas à API; a checagem deve ocorrer obrigatoriamente no back-end em cada rota/ação.</li>
+        <li><strong>IDOR / BOLA (<em>Broken Object Level Authorization</em>):</strong> validar apenas se o usuário tem a função <code>cliente</code> sem conferir se o pedido/recurso pertence de fato àquele <code>usuarioId</code>.</li>
+        <li><strong>Escalonamento de privilégios:</strong> permitir que um usuário altere seu próprio campo <code>role</code> via payload de atualização de perfil.</li>
+      </ul>
+
+      <div class="nota-conceitual">
+        <strong>Princípio do menor privilégio e negação por padrão</strong>
+        Por padrão, rotas sensíveis devem negar acesso quando a identidade ou permissão não estiver explicitamente confirmada, concedendo apenas as permissões mínimas necessárias para cada função.
+      </div>
+
+      <div class="atividade-pratica">
+        <h4>Atividade Prática — Aula 2</h4>
+        <p>
+          Projete uma matriz de funções e permissões para um sistema de chamados técnicos (com perfis <code>solicitante</code>, <code>tecnico</code> e <code>gestor</code>) e explique por que verificar apenas a função não basta quando um solicitante tenta visualizar ou alterar um chamado aberto por outra pessoa.
+        </p>
+      </div>
+    </article>
+
+    <!-- =========================================================
+         AULA 3
+         ========================================================= -->
+    <article id="aula-3" class="bloco-aula">
+      <header class="cabecalho-aula">
+        <span class="numero-aula">Aula 3</span>
+        <h2>Segurança em microsserviços</h2>
+      </header>
+
+      <p>
+        Em uma arquitetura de <strong>microsserviços</strong>, o tráfego não acontece apenas entre o cliente externo e um único servidor: há comunicação interna entre serviços, gateways de API, filas e bancos distintos. Se a rede interna for tratada como "totalmente confiável" sem controles, um serviço comprometido pode facilitar movimentação lateral indevida.
+      </p>
+
+      <h3>API Gateway, confiança zero interna e comunicação segura</h3>
+      <ul>
+        <li><strong>API Gateway:</strong> ponto único de entrada para clientes externos onde se concentram políticas transversais como TLS, rate limiting, logging inicial e validação de autenticação/tokens.</li>
+        <li><strong>Confiança zero (<em>Zero Trust</em>) entre serviços:</strong> cada microsserviço deve validar tokens, identidades de serviço ou autorizações pertinentes antes de processar operações sensíveis, evitando confiar cegamente em cabeçalhos forjáveis enviados por camadas anteriores.</li>
+        <li><strong>Comunicação serviço a serviço:</strong> utilize HTTPS/TLS interno, autenticação mútua (como <em>mTLS</em>) ou credenciais/tokens específicos de serviço (<em>service-to-service</em>), com escopo restrito.</li>
+        <li><strong>Isolamento de segredos e dados:</strong> cada serviço deve ter suas próprias credenciais de banco/API (nunca compartilhar a mesma senha mestra de banco entre todos os serviços) e receber segredos via cofre/variáveis de ambiente seguras.</li>
+      </ul>
+
+      <div class="nota-conceitual">
+        <strong>Rastreabilidade e auditoria em sistemas distribuídos</strong>
+        Propagar um identificador de correlação (<em>correlation ID</em> / <em>request ID</em>) entre chamadas e registrar eventos relevantes de autenticação e negação de acesso (sem registrar senhas, tokens ou dados sensíveis) ajuda a investigar incidentes com precisão.
+      </div>
+
+      <div class="atividade-pratica">
+        <h4>Atividade Prática — Aula 3</h4>
+        <p>
+          Considere um sistema dividido em três serviços: <code>auth-service</code>, <code>pedidos-service</code> e <code>pagamentos-service</code>. Explique como você protegeria a comunicação entre eles, isolaria segredos/bancos e evitaria que um cliente externo acessasse diretamente rotas internas sem autorização.
+        </p>
+      </div>
+    </article>
+
+    <div class="navegacao-topo-aula">
+      <a href="index.html" class="link-voltar">&larr; Voltar ao sumário do 2º Bimestre</a>
+      <a href="#aula-1" class="link-voltar">Topo da Semana 11 &uarr;</a>
+    </div>
+
+  </main>
+
+  <footer class="rodape-principal">
+    <div class="container">
+      <p>Programação Back-End — 2º Bimestre (Semana 11) • Rafael Vainisckas Lapreza</p>
+    </div>
+  </footer>
+
+</body>
+</html>

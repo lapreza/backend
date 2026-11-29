@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Semana 14 — Integração e Comunicação entre Sistemas</title>
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+
+  <header class="cabecalho-principal">
+    <div class="container">
+      <span class="etiqueta-disciplina">Programação Back-End • 2º Bimestre • Rafael Vainisckas Lapreza</span>
+      <h1>Semana 14 (S14): Integração e Comunicação entre Sistemas</h1>
+      <p class="subtitulo-cabecalho">
+        Comunicação assíncrona com mensageria e filas, padrões de integração com serviços externos e orquestração/coreografia de microsserviços.
+      </p>
+    </div>
+  </header>
+
+  <nav class="nav-bimestres" aria-label="Navegação por Bimestre">
+    <div class="container">
+      <ul>
+        <li><a href="../index.html">1º Bimestre</a></li>
+        <li><a href="index.html" class="ativo">2º Bimestre</a></li>
+        <li><a href="../3b/index.html">3º Bimestre</a></li>
+        <li><a href="../4b/index.html">4º Bimestre</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <main class="container">
+
+    <div class="navegacao-topo-aula">
+      <a href="index.html" class="link-voltar">&larr; Voltar ao sumário do 2º Bimestre</a>
+      <span>Módulo S14 • 3 Aulas</span>
+    </div>
+
+    <aside class="indice-rapido-aulas" aria-label="Índice das aulas da semana">
+      <span>Conteúdo desta página:</span>
+      <ul>
+        <li><a href="#aula-1">Aula 1: Mensageria e filas</a></li>
+        <li><a href="#aula-2">Aula 2: Integração com serviços externos</a></li>
+        <li><a href="#aula-3">Aula 3: Orquestração de microsserviços</a></li>
+      </ul>
+    </aside>
+
+    <!-- =========================================================
+         AULA 1
+         ========================================================= -->
+    <article id="aula-1" class="bloco-aula">
+      <header class="cabecalho-aula">
+        <span class="numero-aula">Aula 1</span>
+        <h2>Mensageria e filas</h2>
+      </header>
+
+      <p>
+        Em sistemas distribuídos ou com operações demoradas, nem toda comunicação deve ocorrer de forma síncrona via requisição HTTP aguardando resposta imediata. A <strong>mensageria</strong> e o uso de <strong>filas (<em>message queues</em>)</strong> permitem desacoplar produtores e consumidores de mensagens, absorver picos de carga e processar tarefas de forma assíncrona.
+      </p>
+
+      <h3>Produtores, brokers, filas, tópicos e consumidores</h3>
+      <ul>
+        <li><strong>Produtor (<em>Producer / Publisher</em>):</strong> serviço que gera um comando ou evento (por exemplo, <code>pedido.criado</code>) e o publica no intermediário de mensagens sem precisar aguardar o processamento final.</li>
+        <li><strong>Message Broker:</strong> infraestrutura intermediária (como RabbitMQ, Apache Kafka, Amazon SQS ou Redis Streams) que recebe, armazena temporariamente e encaminha mensagens com garantias de entrega configuráveis.</li>
+        <li><strong>Fila (ponto a ponto / <em>Work Queue</em>):</strong> cada mensagem é entregue a um consumidor disponível para execução de tarefa, permitindo escalar múltiplos <em>workers</em> em paralelo.</li>
+        <li><strong>Tópico / Pub-Sub (<em>Publish-Subscribe</em>):</strong> um evento publicado pode ser entregue a múltiplos assinantes independentes (por exemplo, faturamento, estoque e notificações reagindo ao mesmo evento).</li>
+      </ul>
+
+      <pre><code>// Exemplo conceitual de publicação e consumo idempotente de evento de pedido
+const eventoPedidoCriado = {
+  eventoId: 'evt-9f81a2b4',
+  tipo: 'pedido.criado',
+  ocorridoEm: '2026-11-28T17:20:00Z',
+  dados: {
+    pedidoId: 508,
+    clienteId: 42,
+    valorTotal: 349.90
+  }
+};
+
+async function processarEventoPedido(evento, notificacoesRepo) {
+  // Garantia de idempotência: evita enviar e-mail duplicado em caso de reentrega
+  const jaProcessado = await notificacoesRepo.eventoExiste(evento.eventoId);
+  if (jaProcessado) {
+    return;
+  }
+
+  await notificacoesRepo.registrarConfirmacao(evento);
+}</code></pre>
+
+      <h3>Idempotência, ACK e Dead Letter Queue (DLQ)</h3>
+      <p>
+        Em sistemas de mensageria distribuídos, a entrega mais comum é <em>at-least-once</em> (pelo menos uma vez), o que significa que uma mesma mensagem pode eventualmente ser reentregue em caso de falha de rede ou reinício de consumidor. Por isso:
+      </p>
+      <ul>
+        <li><strong>Idempotência do consumidor:</strong> processar a mesma mensagem duas vezes deve produzir o mesmo efeito final (por exemplo, verificando um <code>eventoId</code> já registrado).</li>
+        <li><strong>Confirmação (ACK / NACK):</strong> o consumidor só confirma a remoção da mensagem após concluir com sucesso seu processamento.</li>
+        <li><strong>DLQ (<em>Dead Letter Queue</em>):</strong> mensagens que falham repetidamente após o limite de tentativas são desviadas para uma fila de mensagens mortas para análise posterior sem travar o restante da fila.</li>
+      </ul>
+
+      <div class="nota-conceitual">
+        <strong>Quando usar fila em vez de chamada HTTP direta</strong>
+        Envio de e-mails, geração de PDFs/relatórios, processamento de imagens, integração com sistemas externos lentos e comunicação entre domínios desacoplados são candidatos naturais para mensageria assíncrona.
+      </div>
+
+      <div class="atividade-pratica">
+        <h4>Atividade Prática — Aula 1</h4>
+        <p>
+          Projete um fluxo de finalização de matrícula ou compra que responde rápido ao usuário via HTTP e delega para uma fila as etapas de envio de comprovante por e-mail e atualização de painel analítico. Explique como lidar com falhas repetidas usando <em>DLQ</em> e como evitar duplicidade caso uma mensagem seja entregue duas vezes.
+        </p>
+      </div>
+    </article>
+
+    <!-- =========================================================
+         AULA 2
+         ========================================================= -->
+    <article id="aula-2" class="bloco-aula">
+      <header class="cabecalho-aula">
+        <span class="numero-aula">Aula 2</span>
+        <h2>Integração com serviços externos</h2>
+      </header>
+
+      <p>
+        Aplicações corporativas raramente funcionam isoladas: elas integram meios de pagamento, provedores fiscais, ERPs, CRMs, serviços de mensagens e APIs parceiras. Integrar com qualidade exige lidar com contratos externos, notificações assíncronas (<em>webhooks</em>) e tolerância a falhas.
+      </p>
+
+      <h3>Webhooks, camada anticorrupção e contratos</h3>
+      <ul>
+        <li><strong>Webhooks (callbacks HTTP):</strong> em vez de sua aplicação ficar consultando repetidamente o serviço externo para saber se um pagamento foi aprovado (<em>polling</em>), o provedor externo envia uma requisição HTTP <code>POST</code> para um endpoint do seu back-end assim que o evento ocorre.</li>
+        <li><strong>Verificação de autenticidade de webhooks:</strong> valide assinaturas criptográficas (como cabeçalho HMAC enviado pelo provedor) e responda rapidamente (por exemplo, <code>200 OK</code> após enfileirar o evento) para evitar reenvios por timeout.</li>
+        <li><strong>Camada Anticorrupção (<em>Anti-Corruption Layer</em>):</strong> traduza formatos, nomes de campos e códigos do serviço externo para o modelo interno do seu domínio em um adaptador isolado, evitando que mudanças de um fornecedor externo se espalhem por todo o código.</li>
+      </ul>
+
+      <pre><code>// Exemplo de adaptador isolando formato externo do modelo interno do domínio
+function adaptarRespostaGatewayPagamento(respostaExterna) {
+  const mapaStatus = {
+    approved: 'PAGO',
+    pending: 'PENDENTE',
+    rejected: 'RECUSADO'
+  };
+
+  return {
+    transacaoExternaId: String(respostaExterna.id),
+    statusInterno: mapaStatus[respostaExterna.status] || 'DESCONHECIDO',
+    valorConfirmado: Number(respostaExterna.transaction_amount || 0)
+  };
+}</code></pre>
+
+      <div class="nota-conceitual">
+        <strong>Ambientes de Sandbox e chaves de idempotência</strong>
+        Ao integrar gateways de pagamento ou serviços críticos, utilize sempre ambientes de homologação (<em>sandbox</em>) durante o desenvolvimento e envie chaves de idempotência (<em>Idempotency-Key</em>) em operações de criação/cobrança para evitar duplicação em caso de falha de rede.
+      </div>
+
+      <div class="atividade-pratica">
+        <h4>Atividade Prática — Aula 2</h4>
+        <p>
+          Compare <em>polling</em> e <em>webhooks</em> no acompanhamento do status de um pagamento externo. Em seguida, descreva três cuidados de segurança e resiliência indispensáveis ao expor uma rota pública de recebimento de webhook no seu back-end.
+        </p>
+      </div>
+    </article>
+
+    <!-- =========================================================
+         AULA 3
+         ========================================================= -->
+    <article id="aula-3" class="bloco-aula">
+      <header class="cabecalho-aula">
+        <span class="numero-aula">Aula 3</span>
+        <h2>Orquestração de microsserviços</h2>
+      </header>
+
+      <p>
+        Quando um processo de negócio envolve múltiplos microsserviços independentes — por exemplo, criar um pedido, reservar estoque, processar pagamento e liberar entrega — surge o desafio de coordenar essas etapas e manter a consistência global mesmo quando uma etapa intermediária falha.
+      </p>
+
+      <h3>Orquestração vs. Coreografia e o padrão Saga</h3>
+      <p>
+        Para coordenar fluxos distribuídos, existem duas abordagens principais, frequentemente combinadas com o <strong>padrão Saga</strong> (sequência de transações locais onde cada etapa publica um evento ou executa uma ação compensatória em caso de falha posterior):
+      </p>
+
+      <table class="tabela-tecnica">
+        <thead>
+          <tr>
+            <th>Abordagem</th>
+            <th>Como coordena o fluxo</th>
+            <th>Vantagens e desafios</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Orquestração</strong></td>
+            <td>Um coordenador central (orquestrador) comanda explicitamente cada serviço na sequência e aciona compensações se algo falhar</td>
+            <td>Fluxo explícito e fácil de visualizar/depurar em processos complexos; exige cuidado para não transformar o orquestrador em monolito inchado</td>
+          </tr>
+          <tr>
+            <td><strong>Coreografia</strong></td>
+            <td>Cada serviço escuta eventos de domínio relevantes, executa sua parte e emite novos eventos sem coordenador central</td>
+            <td>Baixo acoplamento entre serviços; pode ficar mais difícil rastrear o fluxo completo conforme o número de eventos cresce</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h3>Transações compensatórias e rastreabilidade</h3>
+      <ul>
+        <li><strong>Ações compensatórias:</strong> como não há <code>ROLLBACK</code> único abrangendo bancos separados de vários microsserviços, uma falha no pagamento após reservar estoque dispara uma operação compensatória explícita (como <code>liberarReservaEstoque</code> e marcar o pedido como <code>cancelado</code>).</li>
+        <li><strong>Correlation ID e timeouts:</strong> propagar um identificador único da operação por todas as chamadas e eventos permite reconstruir a linha do tempo completa do fluxo nos logs e traces distribuídos.</li>
+      </ul>
+
+      <div class="nota-conceitual">
+        <strong>Design para falhas parciais</strong>
+        Em sistemas distribuídos, serviços podem ficar temporariamente lentos ou indisponíveis. Combine timeouts, retries controlados, idempotência e estados intermediários explícitos (como <code>aguardando_pagamento</code>) para que o sistema se recupere de forma previsível.
+      </div>
+
+      <div class="atividade-pratica">
+        <h4>Atividade Prática — Aula 3</h4>
+        <p>
+          Modele um fluxo Saga para um pedido online envolvendo os serviços <code>Pedidos</code>, <code>Estoque</code> e <code>Pagamentos</code>. Descreva a sequência normal de etapas e indique qual ação compensatória deve ser executada se o serviço de <code>Pagamentos</code> recusar ou falhar após o estoque já ter sido reservado.
+        </p>
+      </div>
+    </article>
+
+    <div class="navegacao-topo-aula">
+      <a href="index.html" class="link-voltar">&larr; Voltar ao sumário do 2º Bimestre</a>
+      <a href="#aula-1" class="link-voltar">Topo da Semana 14 &uarr;</a>
+    </div>
+
+  </main>
+
+  <footer class="rodape-principal">
+    <div class="container">
+      <p>Programação Back-End — 2º Bimestre (Semana 14) • Rafael Vainisckas Lapreza</p>
+    </div>
+  </footer>
+
+</body>
+</html>

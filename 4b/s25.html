@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Semana 25 — Implementação e Manutenção de APIs Seguras</title>
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+
+  <header class="cabecalho-principal">
+    <div class="container">
+      <span class="etiqueta-disciplina">Programação Back-End • 4º Bimestre • Rafael Vainisckas Lapreza</span>
+      <h1>Semana 25 (S25): Implementação e Manutenção de APIs Seguras</h1>
+      <p class="subtitulo-cabecalho">
+        Delegação segura de acesso com OAuth, autenticação e autorização baseadas em JSON Web Token (JWT) e auditoria estruturada de logs de segurança.
+      </p>
+    </div>
+  </header>
+
+  <nav class="nav-bimestres" aria-label="Navegação por Bimestre">
+    <div class="container">
+      <ul>
+        <li><a href="../index.html">1º Bimestre</a></li>
+        <li><a href="../2b/index.html">2º Bimestre</a></li>
+        <li><a href="../3b/index.html">3º Bimestre</a></li>
+        <li><a href="index.html" class="ativo">4º Bimestre</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <main class="container">
+
+    <div class="navegacao-topo-aula">
+      <a href="index.html" class="link-voltar">&larr; Voltar ao sumário do 4º Bimestre</a>
+      <span>Módulo S25 • 3 Aulas</span>
+    </div>
+
+    <aside class="indice-rapido-aulas" aria-label="Índice das aulas da semana">
+      <span>Conteúdo desta página:</span>
+      <ul>
+        <li><a href="#aula-1">Aula 1: Implementação de OAuth</a></li>
+        <li><a href="#aula-2">Aula 2: Utilização de JSON Web Token (JWT)</a></li>
+        <li><a href="#aula-3">Aula 3: Auditoria e logs de segurança</a></li>
+      </ul>
+    </aside>
+
+    <!-- =========================================================
+         AULA 1
+         ========================================================= -->
+    <article id="aula-1" class="bloco-aula">
+      <header class="cabecalho-aula">
+        <span class="numero-aula">Aula 1</span>
+        <h2>Implementação de OAuth</h2>
+      </header>
+
+      <p>
+        O <strong>OAuth</strong> (especialmente na versão 2.x, frequentemente combinado com <em>OpenID Connect</em> para identidade) é um protocolo de delegação de autorização: permite que uma aplicação cliente acesse recursos em uma API em nome do usuário ou de um serviço sem que o usuário entregue sua senha principal ao aplicativo de terceiros.
+      </p>
+
+      <h3>Papéis, escopos e cuidados essenciais na implementação</h3>
+      <ul>
+        <li><strong>Papéis principais:</strong> o <em>Resource Owner</em> (titular do recurso/usuário), o <em>Client</em> (aplicação que solicita acesso), o <em>Authorization Server</em> (emite tokens após consentimento/autenticação) e o <em>Resource Server</em> (API que valida o token e entrega os dados).</li>
+        <li><strong>Escopos (<em>scopes</em>) de menor privilégio:</strong> peça apenas permissões estritamente necessárias (ex.: <code>leitura:perfil</code> em vez de acesso total à conta) e valide os escopos no servidor de recursos a cada requisição.</li>
+        <li><strong>PKCE e validação de <code>state</code>:</strong> em fluxos com redirecionamento (como <em>Authorization Code</em>), utilize <code>state</code> para mitigar CSRF no fluxo de autorização e <strong>PKCE</strong> (<em>Proof Key for Code Exchange</em>) para impedir interceptação do código de autorização.</li>
+        <li><strong>URLs de redirecionamento exatas e HTTPS:</strong> cadastre e valide <code>redirect_uri</code> de forma exata (sem curingas abertos) e exija HTTPS em todas as etapas.</li>
+      </ul>
+
+      <pre><code>// Exemplo conceitual de middleware que exige escopo específico após autenticação OAuth
+function exigirEscopo(escopoNecessario) {
+  return (req, res, next) =&gt; {
+    const escoposToken = Array.isArray(req.auth?.escopos) ? req.auth.escopos : [];
+    if (!escoposToken.includes(escopoNecessario)) {
+      return res.status(403).json({
+        erro: 'Acesso negado: escopo insuficiente para esta operação.'
+      });
+    }
+    return next();
+  };
+}</code></pre>
+
+      <div class="nota-conceitual">
+        <strong>Autorização não é sinônimo de identidade verificada</strong>
+        OAuth foi desenhado para delegar acesso a recursos; quando você também precisa autenticar quem é o usuário e ler atributos de identidade com segurança, utilize <em>OpenID Connect (OIDC)</em> sobre o fluxo OAuth.
+      </div>
+
+      <div class="atividade-pratica">
+        <h4>Atividade Prática — Aula 1</h4>
+        <p>
+          Explique a diferença entre o papel do <em>Authorization Server</em> e do <em>Resource Server</em> no OAuth, e descreva como o uso de escopos limitados e a validação estrita de <code>redirect_uri</code> reduzem o impacto de um token ou cliente comprometido.
+        </p>
+      </div>
+    </article>
+
+    <!-- =========================================================
+         AULA 2
+         ========================================================= -->
+    <article id="aula-2" class="bloco-aula">
+      <header class="cabecalho-aula">
+        <span class="numero-aula">Aula 2</span>
+        <h2>Utilização de JSON Web Token (JWT)</h2>
+      </header>
+
+      <p>
+        Um <strong>JSON Web Token (JWT)</strong> é um formato compacto e autônomo para transmitir reivindicações (<em>claims</em>) codificadas em JSON entre partes, composto tipicamente por três segmentos separados por pontos: <em>Header</em>, <em>Payload</em> e <em>Signature</em> (assinatura digital ou HMAC).
+      </p>
+
+      <h3>Validação rigorosa, tempo de vida e revogação</h3>
+      <table class="tabela-tecnica">
+        <thead>
+          <tr>
+            <th>Ponto Crítico</th>
+            <th>Risco Comum</th>
+            <th>Prática Recomendada</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Algoritmo e Assinatura</strong></td>
+            <td>Aceitar algoritmo <code>none</code> ou confundir chave pública/privada em assimétricos</td>
+            <td>Exigir explicitamente o algoritmo esperado (ex.: <code>HS256</code> ou <code>RS256</code>) e validar a assinatura antes de confiar em qualquer claim</td>
+          </tr>
+          <tr>
+            <td><strong>Expiração e Claims Padrão</strong></td>
+            <td>Emitir tokens sem expiração ou ignorar <code>exp</code>, <code>iss</code> e <code>aud</code></td>
+            <td>Definir <code>exp</code> curto para access tokens e validar emissor (<code>iss</code>) e público-alvo (<code>aud</code>)</td>
+          </tr>
+          <tr>
+            <td><strong>Dados no Payload</strong></td>
+            <td>Colocar segredos, senhas ou dados pessoais sensíveis no payload</td>
+            <td>Lembrar que o payload é apenas codificado em Base64URL (não criptografado por padrão); manter apenas identificadores e permissões essenciais</td>
+          </tr>
+          <tr>
+            <td><strong>Revogação e Refresh Token</strong></td>
+            <td>Manter um access token válido por dias sem possibilidade de encerrar sessão</td>
+            <td>Usar access token de curta duração combinado com refresh token rotativo e revogável no servidor</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <pre><code>// Exemplo ilustrativo de verificação de JWT com validação de emissor, audiência e expiração
+async function autenticarJwt(req, res, next, { verificarAssinaturaJwt }) {
+  const cabecalho = req.headers.authorization || '';
+  const [esquema, token] = cabecalho.split(' ');
+
+  if (esquema !== 'Bearer' || !token) {
+    return res.status(401).json({ erro: 'Token de autenticação ausente ou mal formatado.' });
+  }
+
+  try {
+    const payload = await verificarAssinaturaJwt(token, {
+      algoritmosPermitidos: ['RS256'],
+      issuer: 'https://auth.exemplo.com.br',
+      audience: 'https://api.exemplo.com.br'
+    });
+
+    req.usuario = {
+      id: payload.sub,
+      perfil: payload.role
+    };
+    return next();
+  } catch (err) {
+    return res.status(401).json({ erro: 'Token inválido ou expirado.' });
+  }
+}</code></pre>
+
+      <div class="nota-conceitual">
+        <strong>Onde armazenar tokens no cliente?</strong>
+        Evite armazenar tokens sensíveis em locais facilmente acessíveis a scripts maliciosos em caso de XSS; avalie cookies com atributos <code>HttpOnly</code>, <code>Secure</code> e <code>SameSite</code> conforme o modelo da aplicação e proteja-se contra CSRF quando aplicável.
+      </div>
+
+      <div class="atividade-pratica">
+        <h4>Atividade Prática — Aula 2</h4>
+        <p>
+          Por que afirmar que "um JWT é seguro porque vem assinado" não dispensa validar <code>exp</code>, <code>iss</code>, <code>aud</code> e o algoritmo criptográfico? Explique também por que não se deve guardar dados confidenciais dentro do payload de um JWT simples.
+        </p>
+      </div>
+    </article>
+
+    <!-- =========================================================
+         AULA 3
+         ========================================================= -->
+    <article id="aula-3" class="bloco-aula">
+      <header class="cabecalho-aula">
+        <span class="numero-aula">Aula 3</span>
+        <h2>Auditoria e logs de segurança</h2>
+      </header>
+
+      <p>
+        Enquanto logs operacionais ajudam a diagnosticar erros e desempenho, os <strong>logs e trilhas de auditoria de segurança</strong> registram quem fez o quê, quando, de onde e sobre qual recurso — permitindo investigar incidentes, comprovar conformidade e identificar abusos internos ou externos.
+      </p>
+
+      <h3>O que registrar e o que nunca gravar nos logs</h3>
+      <ul>
+        <li><strong>Eventos críticos para auditoria:</strong> logins bem-sucedidos e falhos, redefinições e alterações de senha, mudanças de perfil/permissões, criação/exclusão de registros sensíveis, emissão ou revogação de tokens e negativas de autorização (<code>403</code>).</li>
+        <li><strong>Contexto essencial:</strong> carimbo de data/hora em UTC (ISO-8601), identificador do ator/usuário, ID de correlação da requisição, IP/agente de origem, ação realizada, recurso alvo e resultado (sucesso/falha).</li>
+        <li><strong>Sanitização rigorosa (<em>redaction</em>):</strong> jamais registre senhas em texto puro ou hash, tokens de acesso/refresh, chaves privadas, números completos de cartão ou dados pessoais desnecessários nos logs.</li>
+        <li><strong>Proteção contra adulteração e retenção:</strong> armazene logs em destino centralizado/imutável com acesso restrito e política de retenção alinhada aos requisitos legais e de segurança.</li>
+      </ul>
+
+      <pre><code>// Exemplo de registro estruturado de auditoria com mascaramento de dados sensíveis
+function registrarAuditoria(evento, { atorId, ip, correlationId, recurso, resultado }) {
+  const registro = {
+    timestamp: new Date().toISOString(),
+    tipo: 'AUDITORIA_SEGURANCA',
+    evento,
+    atorId: atorId || 'anonimo',
+    ip,
+    correlationId,
+    recurso,
+    resultado
+  };
+
+  console.log(JSON.stringify(registro));
+}</code></pre>
+
+      <div class="nota-conceitual">
+        <strong>Evite injeção de log (<em>Log Injection</em>)</strong>
+        Entradas fornecidas pelo usuário que contenham quebras de linha ou caracteres de controle podem forjar linhas falsas em arquivos de log simples. Prefira logs estruturados em JSON e higienize caracteres de controle quando necessário.
+      </div>
+
+      <div class="atividade-pratica">
+        <h4>Atividade Prática — Aula 3</h4>
+        <p>
+          Projete o esquema JSON de um evento de auditoria para a ação de "alteração de permissão de usuário" e liste três informações que jamais devem aparecer no payload de log, explicando o risco de registrá-las.
+        </p>
+      </div>
+    </article>
+
+    <div class="navegacao-topo-aula">
+      <a href="index.html" class="link-voltar">&larr; Voltar ao sumário do 4º Bimestre</a>
+      <a href="#aula-1" class="link-voltar">Topo da Semana 25 &uarr;</a>
+    </div>
+
+  </main>
+
+  <footer class="rodape-principal">
+    <div class="container">
+      <p>Programação Back-End — 4º Bimestre (Semana 25) • Rafael Vainisckas Lapreza</p>
+    </div>
+  </footer>
+
+</body>
+</html>

@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Semana 10 — Banco de Dados Avançado</title>
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+
+  <header class="cabecalho-principal">
+    <div class="container">
+      <span class="etiqueta-disciplina">Programação Back-End • 2º Bimestre • Rafael Vainisckas Lapreza</span>
+      <h1>Semana 10 (S10): Banco de Dados Avançado</h1>
+      <p class="subtitulo-cabecalho">
+        Categorias e modelagem em bancos NoSQL, técnicas de otimização de consultas e garantias de transações e consistência de dados.
+      </p>
+    </div>
+  </header>
+
+  <nav class="nav-bimestres" aria-label="Navegação por Bimestre">
+    <div class="container">
+      <ul>
+        <li><a href="../index.html">1º Bimestre</a></li>
+        <li><a href="index.html" class="ativo">2º Bimestre</a></li>
+        <li><a href="../3b/index.html">3º Bimestre</a></li>
+        <li><a href="../4b/index.html">4º Bimestre</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <main class="container">
+
+    <div class="navegacao-topo-aula">
+      <a href="index.html" class="link-voltar">&larr; Voltar ao sumário do 2º Bimestre</a>
+      <span>Módulo S10 • 3 Aulas</span>
+    </div>
+
+    <aside class="indice-rapido-aulas" aria-label="Índice das aulas da semana">
+      <span>Conteúdo desta página:</span>
+      <ul>
+        <li><a href="#aula-1">Aula 1: Banco de dados NoSQL</a></li>
+        <li><a href="#aula-2">Aula 2: Otimização de consultas</a></li>
+        <li><a href="#aula-3">Aula 3: Transações e consistência</a></li>
+      </ul>
+    </aside>
+
+    <!-- =========================================================
+         AULA 1
+         ========================================================= -->
+    <article id="aula-1" class="bloco-aula">
+      <header class="cabecalho-aula">
+        <span class="numero-aula">Aula 1</span>
+        <h2>Banco de dados NoSQL</h2>
+      </header>
+
+      <p>
+        Os bancos de dados <strong>NoSQL</strong> surgiram para atender requisitos diversos de escalabilidade horizontal, flexibilidade de esquema e diferentes modelos de acesso a dados que nem sempre se encaixam com naturalidade em tabelas relacionais rígidas. O termo abrange famílias distintas, cada uma otimizada para um tipo de carga de trabalho.
+      </p>
+
+      <h3>Principais categorias de bancos NoSQL</h3>
+      <table class="tabela-tecnica">
+        <thead>
+          <tr>
+            <th>Categoria NoSQL</th>
+            <th>Como organiza os dados</th>
+            <th>Exemplos / Casos de uso típicos</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Chave-Valor (Key-Value)</strong></td>
+            <td>Pares únicos de chave e valor (frequentemente em memória ou alta taxa de leitura/escrita)</td>
+            <td>Cache de sessões, tokens temporários, contadores rápidos, resultados pré-calculados</td>
+          </tr>
+          <tr>
+            <td><strong>Orientado a Documentos</strong></td>
+            <td>Documentos JSON/BSON aninhados agrupados em coleções com esquema flexível</td>
+            <td>Perfis ricos, catálogos variáveis, configurações, documentos semiestruturados</td>
+          </tr>
+          <tr>
+            <td><strong>Colunar / Família de Colunas</strong></td>
+            <td>Dados agrupados por famílias de colunas otimizadas para leitura/escrita em larga escala</td>
+            <td>Séries temporais, registros analíticos, telemetria e eventos de alto volume</td>
+          </tr>
+          <tr>
+            <td><strong>Orientado a Grafos</strong></td>
+            <td>Nós (entidades) e arestas (relacionamentos com propriedades)</td>
+            <td>Redes sociais, recomendações, análise de fraudes, rotas e dependências</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h3>Modelagem orientada a padrões de acesso</h3>
+      <p>
+        Em muitos bancos NoSQL — especialmente documentos e colunares — a modelagem parte fortemente das <strong>consultas e padrões de acesso</strong> da aplicação. Agrupar informações frequentemente lidas juntas reduz junções caras em tempo de leitura, mas exige atenção a duplicação controlada e atualização coerente quando um dado se repete em mais de um lugar.
+      </p>
+
+      <div class="nota-conceitual">
+        <strong>Consistência eventual vs. consistência forte</strong>
+        Em sistemas distribuídos particionados em rede, alguns cenários aceitam <em>consistência eventual</em> (as réplicas convergem para o mesmo valor após um intervalo, ganhando disponibilidade ou latência), enquanto operações críticas de saldo, estoque ou permissão exigem leituras e escritas com consistência mais estrita.
+      </div>
+
+      <div class="atividade-pratica">
+        <h4>Atividade Prática — Aula 1</h4>
+        <p>
+          Associe cada cenário a uma categoria NoSQL adequada e justifique sua escolha: (a) armazenar temporariamente respostas de consulta frequentes com expiração, (b) mapear conexões e recomendações entre usuários e (c) guardar documentos de cadastro com campos variáveis por tipo de item.
+        </p>
+      </div>
+    </article>
+
+    <!-- =========================================================
+         AULA 2
+         ========================================================= -->
+    <article id="aula-2" class="bloco-aula">
+      <header class="cabecalho-aula">
+        <span class="numero-aula">Aula 2</span>
+        <h2>Otimização de consultas</h2>
+      </header>
+
+      <p>
+        Consultas lentas são uma das causas mais frequentes de gargalo em aplicações back-end. Otimizar consultas envolve entender como o banco executa a busca, usar índices com critério, evitar trazer dados desnecessários e prevenir padrões que multiplicam o número de viagens ao banco.
+      </p>
+
+      <h3>Índices, planos de execução e projeção</h3>
+      <ul>
+        <li><strong>Índices (ex.: B-Tree):</strong> aceleram buscas por igualdade, intervalos e ordenações em colunas filtradas com frequência, evitando varredura completa da tabela (<em>full table scan</em>). Porém, cada índice ocupa espaço em disco e torna operações de <code>INSERT</code>, <code>UPDATE</code> e <code>DELETE</code> mais custosas porque o índice também precisa ser atualizado.</li>
+        <li><strong>Plano de execução (<code>EXPLAIN</code>):</strong> inspeciona como o otimizador do banco pretende executar a consulta, revelando se está usando um índice adequado, fazendo varredura completa ou ordenando grandes volumes.</li>
+        <li><strong>Evite <code>SELECT *</code> em produção:</strong> peça apenas as colunas necessárias para reduzir tráfego de rede, consumo de memória e, em alguns casos, permitir leituras cobertas por índice.</li>
+        <li><strong>Paginação e filtros indexáveis:</strong> aplique limites de página e evite envolver colunas indexadas em funções não sargáveis no <code>WHERE</code> (como <code>WHERE YEAR(criado_em) = 2026</code>), que podem impedir o uso eficiente do índice.</li>
+      </ul>
+
+      <pre><code>-- Exemplo de consulta com filtro por intervalo em coluna de data e colunas explícitas
+CREATE INDEX idx_pedidos_cliente_data ON pedidos (cliente_id, criado_em);
+
+SELECT id, codigo_pedido, valor_total, status
+FROM pedidos
+WHERE cliente_id = 42
+  AND criado_em &gt;= '2026-01-01 00:00:00'
+  AND criado_em &lt; '2026-02-01 00:00:00'
+ORDER BY criado_em DESC
+LIMIT 20 OFFSET 0;
+
+-- Inspecionar plano de execução no MySQL / PostgreSQL
+EXPLAIN SELECT id, codigo_pedido, valor_total, status
+FROM pedidos
+WHERE cliente_id = 42;</code></pre>
+
+      <h3>O problema de consultas N+1</h3>
+      <p>
+        Ocorre quando a aplicação executa <code>1</code> consulta para buscar uma lista de <code>N</code> registros e, em seguida, dispara <code>N</code> consultas adicionais (uma para cada item) para buscar dados relacionados. Resolver com junção adequada (<code>JOIN</code>) ou consultas em lote (<code>IN</code> / carregamento agrupado) reduz drasticamente o número de idas e vindas ao banco.
+      </p>
+
+      <div class="nota-conceitual">
+        <strong>Não saia criando índice para toda coluna</strong>
+        Índices excessivos ou sem uso real desperdiçam memória/disco e penalizam escritas. Crie índices guiados por consultas reais, frequência de uso e análise de planos de execução.
+      </div>
+
+      <div class="atividade-pratica">
+        <h4>Atividade Prática — Aula 2</h4>
+        <p>
+          Analise uma listagem de 50 pedidos que, para cada pedido, faz uma nova consulta para buscar os dados do cliente. Explique por que isso caracteriza o problema N+1, como eliminá-lo e quais cuidados ter ao criar índices em tabelas com alto volume de escrita.
+        </p>
+      </div>
+    </article>
+
+    <!-- =========================================================
+         AULA 3
+         ========================================================= -->
+    <article id="aula-3" class="bloco-aula">
+      <header class="cabecalho-aula">
+        <span class="numero-aula">Aula 3</span>
+        <h2>Transações e consistência</h2>
+      </header>
+
+      <p>
+        Quando uma operação de negócio exige alterar múltiplos registros ou garantir que regras de integridade não fiquem pela metade em caso de falha, entram em cena as <strong>transações</strong> e os mecanismos de <strong>consistência</strong> e controle de concorrência.
+      </p>
+
+      <h3>Propriedades ACID e controle de transações</h3>
+      <ul>
+        <li><strong>Atomicidade:</strong> todas as operações da transação são efetivadas juntas (<code>COMMIT</code>) ou nenhuma delas é aplicada (<code>ROLLBACK</code>).</li>
+        <li><strong>Consistência:</strong> a transação leva o banco de um estado íntegro a outro estado íntegro, respeitando restrições, chaves, tipos e regras definidas.</li>
+        <li><strong>Isolamento:</strong> define o quanto alterações de transações concorrentes ficam visíveis umas às outras antes do commit (níveis como <em>Read Committed</em>, <em>Repeatable Read</em> ou <em>Serializable</em>), equilibrando isolamento e concorrência.</li>
+        <li><strong>Durabilidade:</strong> uma vez confirmada (<code>COMMIT</code>), a alteração persiste mesmo após queda de energia ou reinicialização do processo/servidor.</li>
+      </ul>
+
+      <pre><code>-- Exemplo conceitual de transação SQL para transferência / baixa de saldo
+START TRANSACTION;
+
+UPDATE contas
+SET saldo = saldo - 150.00
+WHERE id = 1 AND saldo &gt;= 150.00;
+
+-- Se a linha não foi atualizada (saldo insuficiente), o back-end deve executar ROLLBACK
+UPDATE contas
+SET saldo = saldo + 150.00
+WHERE id = 2;
+
+-- Se ambas as etapas forem válidas:
+COMMIT;
+-- Em caso de erro ou falha de regra:
+-- ROLLBACK;</code></pre>
+
+      <h3>Concorrência, bloqueios e transações curtas</h3>
+      <p>
+        Quando dois usuários tentam reservar a última vaga ou debitar o mesmo saldo ao mesmo tempo, o controle de concorrência evita condições de corrida (<em>race conditions</em>). Mantenha transações <strong>curtas e objetivas</strong>: evite fazer chamadas demoradas a APIs externas ou aguardar entrada humana dentro de uma transação aberta, pois isso segura bloqueios e reduz a taxa de processamento do banco.
+      </p>
+
+      <div class="nota-conceitual">
+        <strong>Consistência em ambientes distribuídos</strong>
+        Quando dados estão espalhados por serviços ou bancos independentes, transações ACID locais não cobrem tudo sozinhas. Nesses casos, utilizam-se estratégias como eventos assíncronos, <em>Outbox Pattern</em>, idempotência e compensações (padrão Saga) para lidar com falhas parciais.
+      </div>
+
+      <div class="atividade-pratica">
+        <h4>Atividade Prática — Aula 3</h4>
+        <p>
+          Descreva um fluxo de compra em que o estoque de um produto é decrementado e o pedido é registrado. Explique o papel de <code>COMMIT</code> e <code>ROLLBACK</code> caso ocorra uma falha no meio do processo e por que manter transações longas abertas pode prejudicar o sistema.
+        </p>
+      </div>
+    </article>
+
+    <div class="navegacao-topo-aula">
+      <a href="index.html" class="link-voltar">&larr; Voltar ao sumário do 2º Bimestre</a>
+      <a href="#aula-1" class="link-voltar">Topo da Semana 10 &uarr;</a>
+    </div>
+
+  </main>
+
+  <footer class="rodape-principal">
+    <div class="container">
+      <p>Programação Back-End — 2º Bimestre (Semana 10) • Rafael Vainisckas Lapreza</p>
+    </div>
+  </footer>
+
+</body>
+</html>
