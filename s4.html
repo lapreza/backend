@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Semana 4 — APIs e Serviços Web</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <header class="cabecalho-principal">
+    <div class="container">
+      <span class="etiqueta-disciplina">Programação Back-End • 1º Bimestre • Rafael Vainisckas Lapreza</span>
+      <h1>Semana 4 (S4): APIs e Serviços Web</h1>
+      <p class="subtitulo-cabecalho">
+        Fundamentos de APIs e serviços web, construção de APIs com Node.js e desenvolvimento de APIs com Django.
+      </p>
+    </div>
+  </header>
+
+  <nav class="nav-bimestres" aria-label="Navegação por Bimestre">
+    <div class="container">
+      <ul>
+        <li><a href="index.html" class="ativo">1º Bimestre</a></li>
+        <li><a href="2b/index.html">2º Bimestre</a></li>
+        <li><a href="3b/index.html">3º Bimestre</a></li>
+        <li><a href="4b/index.html">4º Bimestre</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <main class="container">
+
+    <div class="navegacao-topo-aula">
+      <a href="index.html" class="link-voltar">&larr; Voltar ao sumário do 1º Bimestre</a>
+      <span>Módulo S4 • 3 Aulas</span>
+    </div>
+
+    <aside class="indice-rapido-aulas" aria-label="Índice das aulas da semana">
+      <span>Conteúdo desta página:</span>
+      <ul>
+        <li><a href="#aula-1">Aula 1: Introdução às APIs</a></li>
+        <li><a href="#aula-2">Aula 2: Desenvolvimento de APIs com Node.js</a></li>
+        <li><a href="#aula-3">Aula 3: Desenvolvimento de APIs com Django</a></li>
+      </ul>
+    </aside>
+
+    <!-- =========================================================
+         AULA 1
+         ========================================================= -->
+    <article id="aula-1" class="bloco-aula">
+      <header class="cabecalho-aula">
+        <span class="numero-aula">Aula 1</span>
+        <h2>Introdução às APIs</h2>
+      </header>
+
+      <p>
+        Uma <strong>API</strong> (<em>Application Programming Interface</em>) define um conjunto de regras, contratos e pontos de acesso (<em>endpoints</em>) que permite que diferentes aplicações, serviços ou interfaces conversem entre si de forma padronizada. No desenvolvimento web, as <strong>APIs HTTP/REST</strong> são amplamente utilizadas para que front-ends web, aplicativos móveis e sistemas externos consumam e manipulem dados de um back-end.
+      </p>
+
+      <h3>Recursos, endpoints, JSON e REST</h3>
+      <p>
+        No estilo arquitetural <strong>REST</strong> (<em>Representational State Transfer</em>), os dados e entidades do domínio são tratados como <strong>recursos</strong> identificados por URIs/rotas, enquanto as ações sobre esses recursos são expressas pelos métodos HTTP e pelo formato de troca de dados — sendo <strong>JSON</strong> (<em>JavaScript Object Notation</em>) o padrão mais comum pela simplicidade e leitura direta por múltiplas linguagens.
+      </p>
+      <ul>
+        <li><strong>Nomenclatura de rotas baseada em recursos:</strong> prefira substantivos no plural para coleções (como <code>/api/tarefas</code> e <code>/api/tarefas/42</code>) em vez de nomes de ações na URL (como <code>/api/criarTarefa</code>).</li>
+        <li><strong>Uso semântico dos métodos HTTP:</strong> <code>GET</code> para consultar, <code>POST</code> para criar, <code>PUT</code> para substituir um recurso completo, <code>PATCH</code> para atualização parcial e <code>DELETE</code> para remover.</li>
+        <li><strong>Códigos de status e mensagens claras:</strong> retornar <code>200</code>, <code>201</code>, <code>204</code>, <code>400</code>, <code>401</code>, <code>403</code>, <code>404</code> ou <code>500</code> conforme o resultado real da operação.</li>
+      </ul>
+
+      <pre><code>// Exemplo de payload JSON retornado por um endpoint de listagem
+{
+  "dados": [
+    {
+      "id": 1,
+      "titulo": "Configurar rotas da API",
+      "concluida": false
+    }
+  ],
+  "paginacao": {
+    "paginaAtual": 1,
+    "totalItens": 1
+  }
+}</code></pre>
+
+      <h3>Versionamento, contratos e documentação</h3>
+      <p>
+        À medida que um sistema evolui, alterações incompatíveis em campos ou respostas podem quebrar clientes antigos. Por isso, é comum aplicar <strong>versionamento</strong> (como <code>/api/v1/...</code>), manter contratos previsíveis de requisição/resposta e documentar rotas, parâmetros, corpos esperados e códigos de retorno (por exemplo, com especificações OpenAPI/Swagger ou documentação estruturada).
+      </p>
+
+      <table class="tabela-tecnica">
+        <thead>
+          <tr>
+            <th>Endpoint exemplo</th>
+            <th>Método</th>
+            <th>Finalidade</th>
+            <th>Resposta esperada</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>/api/v1/produtos</code></td>
+            <td><code>GET</code></td>
+            <td>Listar produtos cadastrados</td>
+            <td><code>200 OK</code> com lista em JSON</td>
+          </tr>
+          <tr>
+            <td><code>/api/v1/produtos</code></td>
+            <td><code>POST</code></td>
+            <td>Cadastrar novo produto</td>
+            <td><code>201 Created</code> com recurso criado</td>
+          </tr>
+          <tr>
+            <td><code>/api/v1/produtos/:id</code></td>
+            <td><code>GET</code></td>
+            <td>Consultar produto por identificador</td>
+            <td><code>200 OK</code> ou <code>404 Not Found</code></td>
+          </tr>
+          <tr>
+            <td><code>/api/v1/produtos/:id</code></td>
+            <td><code>DELETE</code></td>
+            <td>Remover produto existente</td>
+            <td><code>200 OK</code> / <code>204 No Content</code> ou <code>404</code></td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="nota-conceitual">
+        <strong>Consistência no contrato da API</strong>
+        Evite misturar formatos de resposta desconexos no mesmo serviço (por exemplo, ora retornar objeto direto, ora string solta) e trate entradas inválidas com validação explícita para não gerar erros genéricos não tratados.
+      </div>
+
+      <div class="atividade-pratica">
+        <h4>Atividade Prática — Aula 1</h4>
+        <p>
+          Projete os endpoints de uma API REST para gerenciamento de <code>pacientes</code> ou <code>cursos</code> contemplando listagem, busca por ID, criação, atualização e remoção. Para cada rota, especifique método HTTP, caminho, formato do corpo (quando aplicável) e possíveis códigos de status de sucesso e erro.
+        </p>
+      </div>
+    </article>
+
+    <!-- =========================================================
+         AULA 2
+         ========================================================= -->
+    <article id="aula-2" class="bloco-aula">
+      <header class="cabecalho-aula">
+        <span class="numero-aula">Aula 2</span>
+        <h2>Desenvolvimento de APIs com Node.js</h2>
+      </header>
+
+      <p>
+        No ecossistema <strong>Node.js</strong>, a construção de APIs web costuma apoiar-se em frameworks minimalistas e flexíveis como o <strong>Express</strong> (ou alternativas modernas semelhantes), que simplificam o registro de rotas, o uso de <em>middlewares</em> e o envio de respostas JSON.
+      </p>
+
+      <h3>Middlewares, rotas e tratamento de JSON</h3>
+      <p>
+        Em uma aplicação Express, um <strong>middleware</strong> é uma função que recebe <code>(req, res, next)</code> e pode inspecionar ou transformar a requisição/resposta, encerrar o ciclo enviando uma resposta ou chamar <code>next()</code> para passar adiante. O middleware <code>express.json()</code> é essencial para interpretar corpos em JSON enviados em requisições <code>POST</code>, <code>PUT</code> e <code>PATCH</code>.
+      </p>
+
+      <pre><code>// Exemplo didático de API REST em Node.js com Express
+const express = require('express');
+const app = express();
+const PORT = process.env.PORT || 3000;
+
+app.use(express.json());
+
+let tarefas = [
+  { id: 1, titulo: 'Estudar APIs REST', concluida: false }
+];
+let proximoId = 2;
+
+app.get('/api/v1/tarefas', (req, res) => {
+  return res.status(200).json(tarefas);
+});
+
+app.get('/api/v1/tarefas/:id', (req, res) => {
+  const id = Number(req.params.id);
+  const tarefa = tarefas.find((item) => item.id === id);
+
+  if (!tarefa) {
+    return res.status(404).json({ erro: 'Tarefa não encontrada' });
+  }
+
+  return res.status(200).json(tarefa);
+});
+
+app.post('/api/v1/tarefas', (req, res) => {
+  const { titulo } = req.body;
+
+  if (!titulo || typeof titulo !== 'string' || !titulo.trim()) {
+    return res.status(400).json({ erro: 'O campo "titulo" é obrigatório' });
+  }
+
+  const novaTarefa = {
+    id: proximoId++,
+    titulo: titulo.trim(),
+    concluida: false
+  };
+
+  tarefas.push(novaTarefa);
+  return res.status(201).json(novaTarefa);
+});
+
+app.delete('/api/v1/tarefas/:id', (req, res) => {
+  const id = Number(req.params.id);
+  const indice = tarefas.findIndex((item) => item.id === id);
+
+  if (indice === -1) {
+    return res.status(404).json({ erro: 'Tarefa não encontrada' });
+  }
+
+  tarefas.splice(indice, 1);
+  return res.status(200).json({ mensagem: 'Tarefa removida com sucesso' });
+});
+
+app.listen(PORT, () => {
+  console.log(`Servidor rodando em http://localhost:${PORT}`);
+});</code></pre>
+
+      <h3>Organização modular e middleware global de erro</h3>
+      <p>
+        Em projetos maiores, separamos rotas em arquivos próprios (por exemplo, <code>routes/tarefas.routes.js</code>), regras em serviços e adicionamos um <strong>middleware de tratamento de erros</strong> com quatro parâmetros <code>(err, req, res, next)</code> ao final da cadeia para capturar falhas inesperadas de forma centralizada.
+      </p>
+
+      <div class="nota-conceitual">
+        <strong>Validação de parâmetros e tipos</strong>
+        Parâmetros de rota (<code>req.params</code>) e de consulta (<code>req.query</code>) chegam como strings. Converta e valide explicitamente (como verificar se <code>Number.isInteger(id)</code> e <code>id &gt; 0</code>) antes de realizar buscas ou operações.
+      </div>
+
+      <div class="atividade-pratica">
+        <h4>Atividade Prática — Aula 2</h4>
+        <p>
+          Implemente uma API em Node.js + Express para um recurso à sua escolha (por exemplo, <code>livros</code> ou <code>contatos</code>) com endpoints <code>GET</code> (todos e por ID), <code>POST</code> e <code>PATCH</code>/<code>PUT</code>, validando campos obrigatórios e testando os cenários de sucesso e erro (<code>400</code> e <code>404</code>) em um cliente HTTP.
+        </p>
+      </div>
+    </article>
+
+    <!-- =========================================================
+         AULA 3
+         ========================================================= -->
+    <article id="aula-3" class="bloco-aula">
+      <header class="cabecalho-aula">
+        <span class="numero-aula">Aula 3</span>
+        <h2>Desenvolvimento de APIs com Django</h2>
+      </header>
+
+      <p>
+        No ecossistema Python, o <strong>Django</strong> é um framework web completo (<em>batteries-included</em>) que oferece ORM, sistema de migrações, autenticação integrada, painel administrativo e estrutura organizada por aplicações (<em>apps</em>). Para construir APIs REST robustas sobre o Django, utiliza-se amplamente o <strong>Django REST Framework (DRF)</strong> — ou views estruturadas retornando JSON quando o escopo é mais enxuto.
+      </p>
+
+      <h3>Arquitetura do Django e serialização</h3>
+      <p>
+        Em uma aplicação Django típica, o fluxo passa por:
+      </p>
+      <ul>
+        <li><strong><code>models.py</code>:</strong> define as entidades e campos mapeados para tabelas via ORM, evoluídos com <code>makemigrations</code> e <code>migrate</code>.</li>
+        <li><strong><code>serializers.py</code> (no DRF):</strong> converte instâncias de modelos/objetos Python em representações JSON (serialização) e valida/converte dados recebidos em requisições para objetos ou instâncias válidas (desserialização).</li>
+        <li><strong><code>views.py</code> / ViewSets:</strong> processam as requisições HTTP e delegam respostas padronizadas com códigos de status adequados.</li>
+        <li><strong><code>urls.py</code>:</strong> conecta caminhos de URL às views ou roteadores.</li>
+      </ul>
+
+      <pre><code># Exemplo conceitual com Django REST Framework (models.py, serializers.py e views.py)
+from django.db import models
+from rest_framework import serializers, viewsets
+
+class Tarefa(models.Model):
+    titulo = models.CharField(max_length=150)
+    concluida = models.BooleanField(default=False)
+    criada_em = models.DateTimeField(auto_now_add=True)
+
+class TarefaSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Tarefa
+        fields = ['id', 'titulo', 'concluida', 'criada_em']
+
+class TarefaViewSet(viewsets.ModelViewSet):
+    queryset = Tarefa.objects.all().order_by('-criada_em')
+    serializer_class = TarefaSerializer</code></pre>
+
+      <pre><code># Exemplo de configuração de rotas em urls.py
+from django.urls import include, path
+from rest_framework.routers import DefaultRouter
+from .views import TarefaViewSet
+
+router = DefaultRouter()
+router.register(r'tarefas', TarefaViewSet, basename='tarefa')
+
+urlpatterns = [
+    path('api/v1/', include(router.urls)),
+]</code></pre>
+
+      <div class="nota-conceitual">
+        <strong>Ambientes virtuais e migrações no Django</strong>
+        Sempre trabalhe dentro de um ambiente virtual isolado (como <code>venv</code>), aplique as migrações após alterar modelos (<code>python manage.py makemigrations</code> e <code>python manage.py migrate</code>) e configure permissões e CORS conscientemente ao integrar com front-ends ou apps externos.
+      </div>
+
+      <h3>Comparando abordagens de API (Node.js/Express vs. Django/DRF)</h3>
+      <p>
+        Enquanto o Node.js com Express oferece grande liberdade para compor bibliotecas leves conforme a necessidade do projeto, o Django com DRF traz convenções fortes, ORM maduro e ferramentas prontas para serialização, validação e permissões — ambas excelentes escolhas dependendo da equipe, do domínio e da arquitetura do sistema.
+      </p>
+
+      <div class="atividade-pratica">
+        <h4>Atividade Prática — Aula 3</h4>
+        <p>
+          Descreva o papel de <code>models.py</code>, <code>serializers.py</code>, <code>views.py</code> e <code>urls.py</code> na criação de uma API com Django REST Framework e explique como o serializer ajuda tanto na resposta JSON quanto na validação dos dados enviados por um cliente.
+        </p>
+      </div>
+    </article>
+
+    <div class="navegacao-topo-aula">
+      <a href="index.html" class="link-voltar">&larr; Voltar ao sumário do 1º Bimestre</a>
+      <a href="#aula-1" class="link-voltar">Topo da Semana 4 &uarr;</a>
+    </div>
+
+  </main>
+
+  <footer class="rodape-principal">
+    <div class="container">
+      <p>Programação Back-End — 1º Bimestre (Semana 4) • Rafael Vainisckas Lapreza</p>
+    </div>
+  </footer>
+
+</body>
+</html>

@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Semana 5 — Linguagens de Programação Back-End — Node.js</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <header class="cabecalho-principal">
+    <div class="container">
+      <span class="etiqueta-disciplina">Programação Back-End • 1º Bimestre • Rafael Vainisckas Lapreza</span>
+      <h1>Semana 5 (S5): Linguagens de Programação Back-End — Node.js</h1>
+      <p class="subtitulo-cabecalho">
+        Arquitetura do Node.js, primeiros passos com módulos e servidores, e padrões para aplicações mais avançadas.
+      </p>
+    </div>
+  </header>
+
+  <nav class="nav-bimestres" aria-label="Navegação por Bimestre">
+    <div class="container">
+      <ul>
+        <li><a href="index.html" class="ativo">1º Bimestre</a></li>
+        <li><a href="2b/index.html">2º Bimestre</a></li>
+        <li><a href="3b/index.html">3º Bimestre</a></li>
+        <li><a href="4b/index.html">4º Bimestre</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <main class="container">
+
+    <div class="navegacao-topo-aula">
+      <a href="index.html" class="link-voltar">&larr; Voltar ao sumário do 1º Bimestre</a>
+      <span>Módulo S5 • 3 Aulas</span>
+    </div>
+
+    <aside class="indice-rapido-aulas" aria-label="Índice das aulas da semana">
+      <span>Conteúdo desta página:</span>
+      <ul>
+        <li><a href="#aula-1">Aula 1: Introdução ao Node.js</a></li>
+        <li><a href="#aula-2">Aula 2: Primeiros passos com Node.js</a></li>
+        <li><a href="#aula-3">Aula 3: Aplicações avançadas com Node.js</a></li>
+      </ul>
+    </aside>
+
+    <!-- =========================================================
+         AULA 1
+         ========================================================= -->
+    <article id="aula-1" class="bloco-aula">
+      <header class="cabecalho-aula">
+        <span class="numero-aula">Aula 1</span>
+        <h2>Introdução ao Node.js</h2>
+      </header>
+
+      <p>
+        O <strong>Node.js</strong> é um ambiente de execução (<em>runtime</em>) JavaScript construído sobre o motor <strong>V8</strong> (o mesmo que impulsiona o Google Chrome), permitindo executar código JavaScript fora do navegador — em servidores, scripts de linha de comando, ferramentas de automação e serviços de rede.
+      </p>
+
+      <h3>Event Loop, I/O não bloqueante e modelo orientado a eventos</h3>
+      <p>
+        Uma das características centrais do Node.js é seu modelo de <strong>E/S (I/O) assíncrona e não bloqueante</strong>, coordenado pelo <strong>Event Loop</strong>. Em aplicações web, grande parte do tempo de um servidor é gasto aguardando operações de entrada e saída — como consultas ao banco de dados, leitura de arquivos ou chamadas a APIs externas — e não apenas cálculos na CPU.
+      </p>
+      <ul>
+        <li><strong>Execução não bloqueante:</strong> em vez de travar a linha principal esperando uma resposta de rede ou disco, o Node.js delega a operação de I/O e registra um retorno (<em>callback</em>, <em>Promise</em> ou <code>async/await</code>) para continuar atendendo outras requisições enquanto aguarda.</li>
+        <li><strong>Event Loop:</strong> ciclo contínuo que monitora filas de tarefas, callbacks prontos, timers e eventos de I/O, despachando execuções de forma ordenada.</li>
+        <li><strong>Cuidado com tarefas CPU-bound pesadas:</strong> operações intensivas de CPU (como cálculos matemáticos muito pesados ou compressão síncrona massiva) podem bloquear o Event Loop e aumentar a latência de outras requisições se não forem isoladas adequadamente (por exemplo, via <em>Worker Threads</em> ou serviços específicos).</li>
+      </ul>
+
+      <table class="tabela-tecnica">
+        <thead>
+          <tr>
+            <th>Característica</th>
+            <th>Como se apresenta no Node.js</th>
+            <th>Impacto prático no back-end</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Linguagem</strong></td>
+            <td>JavaScript (e amplamente usado com TypeScript)</td>
+            <td>Compartilhamento de conceitos e formatos JSON com o front-end</td>
+          </tr>
+          <tr>
+            <td><strong>Modelo de I/O</strong></td>
+            <td>Assíncrono e não bloqueante via Event Loop</td>
+            <td>Alto aproveitamento em aplicações com muitas conexões e operações de rede/banco</td>
+          </tr>
+          <tr>
+            <td><strong>Ecossistema</strong></td>
+            <td>npm / gerenciadores de pacotes com vasta biblioteca de módulos</td>
+            <td>Rápida composição de soluções, exigindo curadoria e atenção à segurança de dependências</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="nota-conceitual">
+        <strong>Promises e async/await</strong>
+        Código assíncrono moderno em Node.js utiliza majoritariamente <code>Promises</code> e a sintaxe <code>async/await</code>, tornando o fluxo de leitura mais claro e facilitando o tratamento de erros com <code>try / catch</code>.
+      </div>
+
+      <div class="atividade-pratica">
+        <h4>Atividade Prática — Aula 1</h4>
+        <p>
+          Explique o que significa "I/O não bloqueante" no contexto de um servidor web atendendo cem requisições simultâneas que consultam um banco de dados ou uma API externa, e cite um tipo de operação que exige atenção extra para não prender o Event Loop.
+        </p>
+      </div>
+    </article>
+
+    <!-- =========================================================
+         AULA 2
+         ========================================================= -->
+    <article id="aula-2" class="bloco-aula">
+      <header class="cabecalho-aula">
+        <span class="numero-aula">Aula 2</span>
+        <h2>Primeiros passos com Node.js</h2>
+      </header>
+
+      <p>
+        Para começar a desenvolver com Node.js, você organiza o projeto com um arquivo <code>package.json</code>, utiliza módulos nativos (como <code>http</code>, <code>fs</code> ou <code>path</code>) ou módulos próprios, e executa scripts via terminal.
+      </p>
+
+      <h3><code>package.json</code>, scripts e sistema de módulos</h3>
+      <p>
+        O arquivo <code>package.json</code> registra metadados do projeto, scripts de execução (como <code>start</code> ou <code>dev</code>) e as dependências instaladas. O Node.js suporta tanto <strong>CommonJS</strong> (<code>require</code> / <code>module.exports</code>) quanto <strong>ES Modules</strong> (<code>import</code> / <code>export</code>), conforme a configuração do projeto e extensão/tipo de módulo.
+      </p>
+
+      <pre><code>{
+  "name": "projeto-node-basico",
+  "version": "1.0.0",
+  "description": "Primeiros passos com Node.js",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js"
+  },
+  "dependencies": {}
+}</code></pre>
+
+      <h3>Criando um servidor HTTP nativo com Node.js</h3>
+      <p>
+        Mesmo sem frameworks externos, o módulo nativo <code>node:http</code> permite criar servidores e inspecionar URL, método e cabeçalhos diretamente:
+      </p>
+
+      <pre><code>// src/server.js — Servidor HTTP simples usando módulo nativo
+const http = require('node:http');
+
+const PORT = process.env.PORT || 3000;
+
+const server = http.createServer((req, res) => {
+  const { method, url } = req;
+
+  if (method === 'GET' && url === '/') {
+    res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
+    return res.end(JSON.stringify({ mensagem: 'Servidor Node.js ativo' }));
+  }
+
+  if (method === 'GET' && url === '/status') {
+    res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
+    return res.end(JSON.stringify({ status: 'ok', uptimeSegundos: Math.floor(process.uptime()) }));
+  }
+
+  res.writeHead(404, { 'Content-Type': 'application/json; charset=utf-8' });
+  res.end(JSON.stringify({ erro: 'Rota não encontrada' }));
+});
+
+server.listen(PORT, () => {
+  console.log(`Servidor escutando em http://localhost:${PORT}`);
+});</code></pre>
+
+      <div class="nota-conceitual">
+        <strong>Encerramento gracioso e porta configurável</strong>
+        Sempre leia a porta de <code>process.env.PORT</code> com fallback (como <code>3000</code>) para facilitar a execução local e a publicação em diferentes ambientes.
+      </div>
+
+      <div class="atividade-pratica">
+        <h4>Atividade Prática — Aula 2</h4>
+        <p>
+          Crie um projeto Node.js com <code>npm init -y</code>, escreva um módulo próprio exportando uma função utilitária (por exemplo, formatação de data ou validação de texto) e importe-o em um servidor HTTP simples que responda em rotas distintas com status <code>200</code> e <code>404</code>.
+        </p>
+      </div>
+    </article>
+
+    <!-- =========================================================
+         AULA 3
+         ========================================================= -->
+    <article id="aula-3" class="bloco-aula">
+      <header class="cabecalho-aula">
+        <span class="numero-aula">Aula 3</span>
+        <h2>Aplicações avançadas com Node.js</h2>
+      </header>
+
+      <p>
+        Quando uma aplicação Node.js cresce em complexidade, volume de dados e número de usuários, apenas criar rotas soltas não basta. Aplicações maduras exigem arquitetura modular, persistência estruturada, validação robusta, observabilidade e atenção a falhas e concorrência.
+      </p>
+
+      <h3>Arquitetura escalável e separação por domínio</h3>
+      <p>
+        Em projetos maiores, organizar o código por camadas ou por módulos de domínio (como <code>usuarios</code>, <code>produtos</code> e <code>pedidos</code>) facilita manutenção e testes:
+      </p>
+      <ul>
+        <li><strong>Camada de transporte (rotas/controladores):</strong> lida com HTTP, códigos de status e serialização.</li>
+        <li><strong>Camada de aplicação/domínio (serviços/casos de uso):</strong> orquestra regras de negócio, transações e integrações.</li>
+        <li><strong>Camada de infraestrutura (repositórios, clientes de banco, filas, cache):</strong> isola detalhes de banco SQL/NoSQL, serviços externos ou mensageria.</li>
+      </ul>
+
+      <pre><code>// Exemplo de serviço assíncrono com tratamento explícito de erro de domínio
+class ErroDominio extends Error {
+  constructor(mensagem, statusCode = 400) {
+    super(mensagem);
+    this.statusCode = statusCode;
+  }
+}
+
+async function criarPedidoService({ clienteId, itens }, pedidoRepository) {
+  if (!clienteId || !Array.isArray(itens) || itens.length === 0) {
+    throw new ErroDominio('Cliente e ao menos um item são obrigatórios', 400);
+  }
+
+  return pedidoRepository.salvar({
+    clienteId,
+    itens,
+    status: 'criado',
+    criadoEm: new Date().toISOString()
+  });
+}</code></pre>
+
+      <h3>Resiliência, desempenho e segurança em produção</h3>
+      <ul>
+        <li><strong>Tratamento centralizado de erros e rejeições:</strong> capture exceções síncronas e promises rejeitadas, evitando que erros não tratados derrubem o processo silenciosamente sem registro.</li>
+        <li><strong>Configuração por ambiente e segredos:</strong> valide variáveis de ambiente na inicialização e nunca exponha tokens ou credenciais em logs ou respostas.</li>
+        <li><strong>Cache, filas e observabilidade:</strong> em cargas maiores, use cache para leituras repetitivas, filas/workers para tarefas demoradas e logs estruturados com identificadores de requisição para rastrear problemas.</li>
+        <li><strong>Gestão de dependências:</strong> audite pacotes externos periodicamente e remova bibliotecas não utilizadas para reduzir superfície de ataque e tamanho de imagem/deploy.</li>
+      </ul>
+
+      <div class="nota-conceitual">
+        <strong>Escala não é só código, é arquitetura</strong>
+        Escalar uma aplicação Node.js envolve também o banco de dados, balanceamento de carga, timeouts em chamadas externas (para não deixar conexões penduradas) e monitoramento contínuo de latência e erros.
+      </div>
+
+      <div class="atividade-pratica">
+        <h4>Atividade Prática — Aula 3</h4>
+        <p>
+          Escolha um sistema back-end em Node.js que precise processar cadastros, consultar um banco de dados e chamar um serviço externo. Explique como você separaria as responsabilidades em camadas, como definiria <em>timeouts</em> e tratamento de erros e quais métricas ou logs você acompanharia em produção.
+        </p>
+      </div>
+    </article>
+
+    <div class="navegacao-topo-aula">
+      <a href="index.html" class="link-voltar">&larr; Voltar ao sumário do 1º Bimestre</a>
+      <a href="#aula-1" class="link-voltar">Topo da Semana 5 &uarr;</a>
+    </div>
+
+  </main>
+
+  <footer class="rodape-principal">
+    <div class="container">
+      <p>Programação Back-End — 1º Bimestre (Semana 5) • Rafael Vainisckas Lapreza</p>
+    </div>
+  </footer>
+
+</body>
+</html>

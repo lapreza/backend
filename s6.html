@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Semana 6 — Linguagens de Programação Back-End — Python</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <header class="cabecalho-principal">
+    <div class="container">
+      <span class="etiqueta-disciplina">Programação Back-End • 1º Bimestre • Rafael Vainisckas Lapreza</span>
+      <h1>Semana 6 (S6): Linguagens de Programação Back-End — Python</h1>
+      <p class="subtitulo-cabecalho">
+        Python aplicado ao back-end, estruturação inicial de aplicações com Django e introdução a C# no desenvolvimento back-end.
+      </p>
+    </div>
+  </header>
+
+  <nav class="nav-bimestres" aria-label="Navegação por Bimestre">
+    <div class="container">
+      <ul>
+        <li><a href="index.html" class="ativo">1º Bimestre</a></li>
+        <li><a href="2b/index.html">2º Bimestre</a></li>
+        <li><a href="3b/index.html">3º Bimestre</a></li>
+        <li><a href="4b/index.html">4º Bimestre</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <main class="container">
+
+    <div class="navegacao-topo-aula">
+      <a href="index.html" class="link-voltar">&larr; Voltar ao sumário do 1º Bimestre</a>
+      <span>Módulo S6 • 3 Aulas</span>
+    </div>
+
+    <aside class="indice-rapido-aulas" aria-label="Índice das aulas da semana">
+      <span>Conteúdo desta página:</span>
+      <ul>
+        <li><a href="#aula-1">Aula 1: Introdução ao Python para back-end</a></li>
+        <li><a href="#aula-2">Aula 2: Primeiros passos com Django</a></li>
+        <li><a href="#aula-3">Aula 3: Primeiros passos com C#</a></li>
+      </ul>
+    </aside>
+
+    <!-- =========================================================
+         AULA 1
+         ========================================================= -->
+    <article id="aula-1" class="bloco-aula">
+      <header class="cabecalho-aula">
+        <span class="numero-aula">Aula 1</span>
+        <h2>Introdução ao Python para back-end</h2>
+      </header>
+
+      <p>
+        <strong>Python</strong> é uma linguagem de programação de alto nível, multiparadigma e com sintaxe clara e legível, muito utilizada no back-end para serviços web, APIs, automações, processamento de dados e integrações. Sua legibilidade favorece a manutenção colaborativa e acelera a prototipagem e a entrega de soluções.
+      </p>
+
+      <h3>Fundamentos da linguagem no contexto de serviços</h3>
+      <p>
+        No dia a dia de aplicações back-end em Python, você trabalha constantemente com estruturas de dados nativas, funções, módulos, tratamento de exceções e tipagem opcional:
+      </p>
+      <ul>
+        <li><strong>Estruturas de dados nativas:</strong> listas (<code>list</code>), dicionários (<code>dict</code>), tuplas (<code>tuple</code>) e conjuntos (<code>set</code>), muito próximas de estruturas JSON e coleções de registros.</li>
+        <li><strong>Funções, módulos e pacotes:</strong> organização de código reutilizável em funções claras e módulos coesos, evitando scripts monolíticos difíceis de testar.</li>
+        <li><strong>Tratamento de exceções (<code>try / except</code>):</strong> captura controlada de erros de validação, rede ou dados inválidos para evitar falhas silenciosas.</li>
+        <li><strong>Type hints (anotações de tipo):</strong> ajudam editores, ferramentas de análise estática e equipes a compreender tipos esperados em funções e modelos de dados.</li>
+      </ul>
+
+      <pre><code># Exemplo de função com validação, exceções e anotações de tipo
+def calcular_subtotal(preco_unitario: float, quantidade: int) -&gt; float:
+    if preco_unitario &lt; 0 or quantidade &lt;= 0:
+        raise ValueError("Preço deve ser não negativo e quantidade deve ser maior que zero.")
+    return round(preco_unitario * quantidade, 2)
+
+
+try:
+    total = calcular_subtotal(49.90, 3)
+    print(f"Subtotal: R$ {total:.2f}")
+except ValueError as erro:
+    print(f"Erro de validação: {erro}")</code></pre>
+
+      <h3>Ambientes virtuais e gerenciamento de pacotes</h3>
+      <p>
+        Em projetos Python, isolar dependências por projeto com ambientes virtuais (como <code>venv</code>) evita conflitos de versões entre aplicações diferentes na mesma máquina ou servidor. O <code>pip</code> instala bibliotecas declaradas em arquivos como <code>requirements.txt</code> ou <code>pyproject.toml</code>.
+      </p>
+
+      <pre><code># Criar e ativar ambiente virtual (Linux / macOS)
+python3 -m venv .venv
+source .venv/bin/activate
+
+# No Windows (PowerShell / CMD)
+python -m venv .venv
+.venv\Scripts\activate
+
+# Instalar dependências e registrar
+pip install django
+pip freeze &gt; requirements.txt</code></pre>
+
+      <div class="nota-conceitual">
+        <strong>Boas práticas no ambiente Python</strong>
+        Mantenha a pasta do ambiente virtual (como <code>.venv/</code>) no <code>.gitignore</code> e nunca misture dependências de projetos distintos no Python global do sistema sem necessidade.
+      </div>
+
+      <div class="atividade-pratica">
+        <h4>Atividade Prática — Aula 1</h4>
+        <p>
+          Crie um ambiente virtual isolado, escreva um módulo Python com uma função de validação de dados (por exemplo, validar formato de e-mail ou faixa de nota de 0 a 10) levantando <code>ValueError</code> quando inválida, e teste cenários válidos e inválidos com <code>try / except</code>.
+        </p>
+      </div>
+    </article>
+
+    <!-- =========================================================
+         AULA 2
+         ========================================================= -->
+    <article id="aula-2" class="bloco-aula">
+      <header class="cabecalho-aula">
+        <span class="numero-aula">Aula 2</span>
+        <h2>Primeiros passos com Django</h2>
+      </header>
+
+      <p>
+        O <strong>Django</strong> é um framework web em Python focado em desenvolvimento rápido, arquitetura limpa e boas práticas de segurança e organização. Ele adota uma estrutura baseada em <strong>projeto</strong> (configurações globais e roteamento raiz) e <strong>aplicações (<em>apps</em>)</strong> (módulos independentes que agrupam modelos, views, rotas e lógica de um domínio específico).
+      </p>
+
+      <h3>Estrutura de projeto, apps e comandos do <code>manage.py</code></h3>
+      <p>
+        Ao iniciar um projeto e criar um <em>app</em>, o Django gera arquivos com responsabilidades bem definidas:
+      </p>
+      <ul>
+        <li><strong><code>manage.py</code>:</strong> utilitário de linha de comando para rodar servidor de desenvolvimento, criar migrações, aplicar alterações no banco e executar testes.</li>
+        <li><strong><code>settings.py</code>:</strong> configurações centrais (bancos de dados, <code>INSTALLED_APPS</code>, idiomas, arquivos estáticos e segurança).</li>
+        <li><strong><code>urls.py</code>:</strong> mapeia caminhos de URL para funções ou classes de view.</li>
+        <li><strong><code>models.py</code>, <code>views.py</code> e <code>admin.py</code>:</strong> definem entidades persistidas, processamento de requisições e registro no painel administrativo quando aplicável.</li>
+      </ul>
+
+      <pre><code># Comandos iniciais típicos no terminal (com ambiente virtual ativo)
+django-admin startproject setup .
+python manage.py startapp catalog
+python manage.py makemigrations
+python manage.py migrate
+python manage.py runserver</code></pre>
+
+      <h3>Exemplo de modelo, migração e view simples</h3>
+      <p>
+        Com o ORM do Django, você define modelos em Python e gera as tabelas no banco de dados por meio de migrações versionadas:
+      </p>
+
+      <pre><code># catalog/models.py
+from django.db import models
+
+
+class Produto(models.Model):
+    nome = models.CharField(max_length=120)
+    preco = models.DecimalField(max_digits=10, decimal_places=2)
+    disponivel = models.BooleanField(default=True)
+
+    def __str__(self) -&gt; str:
+        return self.nome</code></pre>
+
+      <pre><code># catalog/views.py
+from django.http import JsonResponse
+from .models import Produto
+
+
+def listar_produtos(request):
+    if request.method != "GET":
+        return JsonResponse({"erro": "Método não permitido"}, status=405)
+
+    produtos = list(
+        Produto.objects.filter(disponivel=True).values("id", "nome", "preco")
+    )
+    return JsonResponse({"produtos": produtos}, status=200)</code></pre>
+
+      <div class="nota-conceitual">
+        <strong>Não esqueça de registrar o app em <code>INSTALLED_APPS</code></strong>
+        Ao criar um novo <em>app</em> com <code>startapp</code>, adicione-o em <code>INSTALLED_APPS</code> no arquivo <code>settings.py</code> para que o Django reconheça seus modelos, migrações e recursos.
+      </div>
+
+      <div class="atividade-pratica">
+        <h4>Atividade Prática — Aula 2</h4>
+        <p>
+          Crie um projeto Django com um <em>app</em> chamado <code>tarefas</code>, defina um modelo <code>Tarefa</code> (com título, descrição opcional, concluída e data de criação), gere e aplique a migração com <code>makemigrations</code> e <code>migrate</code>, e crie uma view que retorne as tarefas em formato JSON.
+        </p>
+      </div>
+    </article>
+
+    <!-- =========================================================
+         AULA 3
+         ========================================================= -->
+    <article id="aula-3" class="bloco-aula">
+      <header class="cabecalho-aula">
+        <span class="numero-aula">Aula 3</span>
+        <h2>Primeiros passos com C#</h2>
+      </header>
+
+      <p>
+        <strong>C#</strong> é uma linguagem fortemente tipada, orientada a objetos e moderna, executada sobre o ecossistema <strong>.NET</strong> (multiplataforma). Conhecer seus fundamentos ajuda a comparar linguagens compiladas e fortemente tipadas com linguagens dinâmicas como JavaScript/Python no desenvolvimento back-end.
+      </p>
+
+      <h3>Tipagem estática, classes e coleções em C#</h3>
+      <p>
+        Diferente do Python, em C# os tipos de variáveis, parâmetros e retornos são verificados em tempo de compilação, o que ajuda a detectar erros de tipo antes mesmo de executar o programa e oferece excelente suporte a refatoração e desempenho.
+      </p>
+      <ul>
+        <li><strong>Tipos e classes/records:</strong> uso de tipos primitivos (<code>int</code>, <code>string</code>, <code>bool</code>, <code>decimal</code>), <code>List&lt;T&gt;</code>, classes e propriedades para modelar entidades.</li>
+        <li><strong>CLI do .NET (<code>dotnet</code>):</strong> permite criar projetos console ou web, restaurar pacotes e executar aplicações diretamente pelo terminal.</li>
+        <li><strong>ASP.NET Core:</strong> framework do ecossistema .NET voltado à criação de aplicações web e APIs HTTP de alto desempenho.</li>
+      </ul>
+
+      <pre><code>// Exemplo básico em C# (.NET)
+using System;
+using System.Collections.Generic;
+
+record ItemPedido(string Nome, int Quantidade, decimal PrecoUnitario)
+{
+    public decimal Subtotal =&gt; Quantidade * PrecoUnitario;
+}
+
+class Program
+{
+    static void Main()
+    {
+        var itens = new List&lt;ItemPedido&gt;
+        {
+            new("Teclado USB", 1, 120.00m),
+            new("Cabo HDMI", 2, 35.50m)
+        };
+
+        decimal total = 0m;
+        foreach (var item in itens)
+        {
+            Console.WriteLine($"{item.Nome} ({item.Quantidade}x) = R$ {item.Subtotal:F2}");
+            total += item.Subtotal;
+        }
+
+        Console.WriteLine($"Total do pedido: R$ {total:F2}");
+    }
+}</code></pre>
+
+      <table class="tabela-tecnica">
+        <thead>
+          <tr>
+            <th>Aspecto</th>
+            <th>Python (ex.: Django)</th>
+            <th>C# (.NET / ASP.NET Core)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Tipagem</strong></td>
+            <td>Dinâmica (com suporte a type hints e análise estática)</td>
+            <td>Estática e forte (verificada na compilação)</td>
+          </tr>
+          <tr>
+            <td><strong>Sintaxe e blocos</strong></td>
+            <td>Delimitada por indentação e dois-pontos (<code>:</code>)</td>
+            <td>Delimitada por chaves (<code>{ }</code>) e ponto e vírgula (<code>;</code>)</td>
+          </tr>
+          <tr>
+            <td><strong>Ecossistema web</strong></td>
+            <td>Django, FastAPI, Flask</td>
+            <td>ASP.NET Core (Minimal APIs, Controllers, Entity Framework)</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="nota-conceitual">
+        <strong>Comparar stacks amplia o repertório arquitetural</strong>
+        Entender como Python/Django e C#/.NET resolvem rotas, validação, serialização e acesso a dados torna mais fácil adaptar-se a diferentes projetos e equipes sem ficar preso a uma única ferramenta.
+      </div>
+
+      <div class="atividade-pratica">
+        <h4>Atividade Prática — Aula 3</h4>
+        <p>
+          Crie um projeto console com <code>dotnet new console</code>, defina uma classe ou <code>record</code> representando um <code>Aluno</code> ou <code>Produto</code> com propriedades tipadas, armazene instâncias em uma <code>List&lt;T&gt;</code> e exiba no console os itens filtrados por alguma condição.
+        </p>
+      </div>
+    </article>
+
+    <div class="navegacao-topo-aula">
+      <a href="index.html" class="link-voltar">&larr; Voltar ao sumário do 1º Bimestre</a>
+      <a href="#aula-1" class="link-voltar">Topo da Semana 6 &uarr;</a>
+    </div>
+
+  </main>
+
+  <footer class="rodape-principal">
+    <div class="container">
+      <p>Programação Back-End — 1º Bimestre (Semana 6) • Rafael Vainisckas Lapreza</p>
+    </div>
+  </footer>
+
+</body>
+</html>

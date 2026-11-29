@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Semana 1 — Fundamentos de Programação Back-End</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <header class="cabecalho-principal">
+    <div class="container">
+      <span class="etiqueta-disciplina">Programação Back-End • 1º Bimestre • Prof. Rafael Lapreza</span>
+      <h1>Semana 1 (S1): Fundamentos de Programação Back-End</h1>
+      <p class="subtitulo-cabecalho">
+        Introdução ao back-end, configuração do ambiente de desenvolvimento e estrutura básica de uma aplicação web.
+      </p>
+    </div>
+  </header>
+
+  <nav class="nav-bimestres" aria-label="Navegação por Bimestre">
+    <div class="container">
+      <ul>
+        <li><a href="index.html" class="ativo">1º Bimestre</a></li>
+        <li><a href="2b/index.html">2º Bimestre</a></li>
+        <li><a href="3b/index.html">3º Bimestre</a></li>
+        <li><a href="4b/index.html">4º Bimestre</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <main class="container">
+
+    <div class="navegacao-topo-aula">
+      <a href="index.html" class="link-voltar">&larr; Voltar ao sumário do 1º Bimestre</a>
+      <span>Módulo S1 • 3 Aulas</span>
+    </div>
+
+    <aside class="indice-rapido-aulas" aria-label="Índice das aulas da semana">
+      <span>Conteúdo desta página:</span>
+      <ul>
+        <li><a href="#aula-1">Aula 1: Introdução ao desenvolvimento back-end</a></li>
+        <li><a href="#aula-2">Aula 2: Configuração do ambiente de desenvolvimento back-end</a></li>
+        <li><a href="#aula-3">Aula 3: Estrutura básica de uma aplicação back-end</a></li>
+      </ul>
+    </aside>
+
+    <!-- =========================================================
+         AULA 1
+         ========================================================= -->
+    <article id="aula-1" class="bloco-aula">
+      <header class="cabecalho-aula">
+        <span class="numero-aula">Aula 1</span>
+        <h2>Introdução ao desenvolvimento back-end</h2>
+      </header>
+
+      <p>
+        Quando você abre um site ou utiliza um aplicativo no celular, existe uma divisão clara de responsabilidades entre o que acontece na interface visível ao usuário e o que ocorre nos bastidores. O <strong>desenvolvimento back-end</strong> trata justamente dessa camada interna: processamento de regras de negócio, autenticação de usuários, comunicação com bancos de dados, integração com outros serviços e envio de respostas adequadas para o cliente.
+      </p>
+
+      <h3>Front-end vs. Back-end vs. Banco de Dados</h3>
+      <p>
+        Em uma arquitetura web tradicional ou moderna baseada em serviços, três camadas costumam trabalhar em conjunto:
+      </p>
+      <ul>
+        <li><strong>Front-end (camada de apresentação):</strong> executa majoritariamente no navegador ou no dispositivo do usuário (HTML, CSS, JavaScript, frameworks web ou aplicativos móveis). É responsável pela interface visual, interação imediata e envio de requisições ao servidor.</li>
+        <li><strong>Back-end (camada de aplicação e regras de negócio):</strong> executa em servidores (locais, em nuvem ou contêineres). Valida dados, aplica permissões, calcula regras do sistema, orquestra consultas ao banco e monta respostas (como páginas HTML ou payloads JSON).</li>
+        <li><strong>Banco de dados (camada de persistência):</strong> armazena informações de forma durável e estruturada (relacional ou não relacional) para que os dados sobrevivam ao encerramento de uma requisição ou reinicialização do servidor.</li>
+      </ul>
+
+      <table class="tabela-tecnica">
+        <thead>
+          <tr>
+            <th>Aspecto</th>
+            <th>Front-end</th>
+            <th>Back-end</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Onde roda</strong></td>
+            <td>Navegador / dispositivo do cliente</td>
+            <td>Servidor / ambiente de execução remoto</td>
+          </tr>
+          <tr>
+            <td><strong>Foco principal</strong></td>
+            <td>Interface, usabilidade, layout e interação visual</td>
+            <td>Regras de negócio, segurança, dados e integrações</td>
+          </tr>
+          <tr>
+            <td><strong>Confiança nos dados</strong></td>
+            <td>Nunca deve ser considerada absoluta (código visível/manipulável)</td>
+            <td>Fonte de verdade para validações e permissões críticas</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h3>O modelo Cliente-Servidor e o ciclo Requisição/Resposta</h3>
+      <p>
+        A base da web repousa sobre o modelo <strong>Cliente-Servidor</strong>. O <em>cliente</em> inicia a comunicação enviando uma <strong>requisição</strong> (request) a um <em>servidor</em> que permanece aguardando conexões em um endereço (IP ou domínio) e uma <strong>porta</strong> específica. O servidor processa a solicitação e devolve uma <strong>resposta</strong> (response).
+      </p>
+      <ol>
+        <li>O usuário preenche um formulário ou acessa uma URL no navegador.</li>
+        <li>O cliente resolve o domínio via DNS e abre uma conexão (geralmente sobre TCP/HTTP ou HTTPS).</li>
+        <li>O cliente envia uma requisição HTTP contendo um método (como <code>GET</code> ou <code>POST</code>), um caminho (como <code>/alunos</code>), cabeçalhos e, quando aplicável, um corpo de dados.</li>
+        <li>O servidor web/aplicação recebe a requisição, roteia para a função ou controlador responsável, executa a lógica e consulta ou altera o banco de dados.</li>
+        <li>O servidor retorna um código de status HTTP (como <code>200</code>, <code>201</code>, <code>400</code>, <code>401</code> ou <code>404</code>), cabeçalhos e o corpo da resposta.</li>
+      </ol>
+
+      <div class="nota-conceitual">
+        <strong>Princípio fundamental de segurança no back-end</strong>
+        Validações feitas apenas no front-end servem para melhorar a experiência do usuário, mas não impedem requisições diretas via ferramentas como <code>curl</code>, Postman, Insomnia ou scripts. Toda regra de negócio, cálculo de preço, verificação de permissão e validação de entrada deve ser repetida e garantida no back-end.
+      </div>
+
+      <h3>Conceitos essenciais que acompanham o back-end</h3>
+      <ul>
+        <li><strong>Stateless vs. Stateful:</strong> o protocolo HTTP é, por natureza, <em>stateless</em> (cada requisição não carrega automaticamente o estado de requisições anteriores no servidor). Quando precisamos manter sessões ou autenticação, utilizamos mecanismos explícitos como cookies assinados ou tokens (por exemplo, JWT).</li>
+        <li><strong>Latência, throughput e escalabilidade:</strong> latência é o tempo de ida e volta de uma requisição; <em>throughput</em> é o volume de operações processadas por unidade de tempo; escalabilidade é a capacidade do sistema de absorver carga crescente (verticalmente, aumentando recursos da máquina, ou horizontalmente, distribuindo entre múltiplas instâncias).</li>
+        <li><strong>Observabilidade e logs:</strong> registrar eventos, erros e tempos de resposta em logs estruturados é indispensável para diagnosticar falhas sem depender de suposições.</li>
+      </ul>
+
+      <div class="atividade-pratica">
+        <h4>Atividade Prática — Aula 1</h4>
+        <p>
+          Escolha um sistema do dia a dia (por exemplo, um portal acadêmico de notas ou um sistema de pedidos de lanchonete) e descreva por escrito: (a) quais ações pertencem ao front-end, (b) quais regras e validações devem ocorrer obrigatoriamente no back-end e (c) quais dados precisam ser persistidos em banco.
+        </p>
+      </div>
+    </article>
+
+    <!-- =========================================================
+         AULA 2
+         ========================================================= -->
+    <article id="aula-2" class="bloco-aula">
+      <header class="cabecalho-aula">
+        <span class="numero-aula">Aula 2</span>
+        <h2>Configuração do ambiente de desenvolvimento back-end</h2>
+      </header>
+
+      <p>
+        Um ambiente de desenvolvimento bem organizado reduz erros de configuração, facilita o trabalho em equipe e aproxima a máquina do desenvolvedor do ambiente de produção. Antes de escrever código complexo, é fundamental dominar o terminal, os runtimes/linguagens, os gerenciadores de pacotes e as variáveis de ambiente.
+      </p>
+
+      <h3>Terminal (CLI), runtimes e gerenciadores de pacotes</h3>
+      <p>
+        No back-end, a linha de comando (<em>Command-Line Interface</em>) é uma ferramenta de trabalho diária. Por meio dela, você navega entre diretórios, executa scripts, instala dependências, inspeciona processos e gerencia versões de código.
+      </p>
+      <ul>
+        <li><strong>Runtime / linguagem:</strong> o ambiente de execução da sua escolha (como Node.js para JavaScript/TypeScript, Python ou .NET/C#), instalado em versão LTS (<em>Long-Term Support</em>) estável.</li>
+        <li><strong>Gerenciador de pacotes:</strong> ferramentas como <code>npm</code>/<code>pnpm</code> (Node.js), <code>pip</code>/<code>venv</code> (Python) ou <code>dotnet</code>/<code>NuGet</code> (C#), responsáveis por baixar, atualizar e registrar bibliotecas externas de forma reproduzível.</li>
+        <li><strong>Editor / IDE:</strong> um editor de código com suporte a syntax highlighting, linting, formatação automática e depuração integrada (como VS Code).</li>
+      </ul>
+
+      <pre><code># Exemplos de verificação rápida de ambiente no terminal
+node -v
+npm -v
+python --version
+git --version</code></pre>
+
+      <h3>Variáveis de ambiente e arquivos de configuração</h3>
+      <p>
+        Aplicações back-end dependem de parâmetros que mudam conforme o ambiente (desenvolvimento, teste, homologação ou produção): porta do servidor, string de conexão com banco de dados, chaves de API e segredos de assinatura. Esses valores não devem ficar hardcoded no código-fonte nem versionados em repositórios públicos com segredos reais.
+      </p>
+      <p>
+        É prática comum utilizar <strong>variáveis de ambiente</strong> do sistema operacional ou arquivos locais como <code>.env</code> (ignorados pelo Git via <code>.gitignore</code>), acompanhados de um arquivo modelo <code>.env.example</code> com valores fictícios para documentar as variáveis exigidas pelo projeto.
+      </p>
+
+      <pre><code># Exemplo de arquivo .env.example (versionado como referência)
+PORT=3000
+NODE_ENV=development
+DB_HOST=localhost
+DB_PORT=3306
+DB_NAME=sistema_backend_dev
+JWT_SECRET=substitua_por_uma_chave_segura</code></pre>
+
+      <div class="nota-conceitual">
+        <strong>Atenção com credenciais e arquivos sensíveis</strong>
+        Nunca envie senhas de banco, tokens de API ou chaves privadas para repositórios Git. Mantenha <code>.env</code> no <code>.gitignore</code> desde o primeiro commit do projeto e utilize variáveis de ambiente fornecidas pela plataforma de hospedagem ou servidor em produção.
+      </div>
+
+      <h3>Boas práticas para o ambiente local</h3>
+      <ul>
+        <li><strong>Padronização de nomes:</strong> use nomes de pastas e arquivos em <code>minúsculas-com-hifen</code> ou <code>snake_case</code> conforme a convenção da stack, evitando espaços e acentos em caminhos de projeto.</li>
+        <li><strong>Isolamento de dependências:</strong> mantenha as dependências declaradas no manifesto do projeto (como <code>package.json</code> ou <code>requirements.txt</code>) e evite depender de pacotes globais obscuros sem documentar.</li>
+        <li><strong>Logs claros na inicialização:</strong> ao subir o servidor localmente, exiba no console a porta em que ele está escutando e o ambiente ativo para facilitar a conferência imediata.</li>
+      </ul>
+
+      <div class="atividade-pratica">
+        <h4>Atividade Prática — Aula 2</h4>
+        <p>
+          Crie uma pasta de trabalho para a disciplina, verifique no terminal as versões das ferramentas instaladas na sua máquina, crie um arquivo <code>.env.example</code> com pelo menos quatro variáveis de configuração de um serviço web e configure um <code>.gitignore</code> básico ignorando <code>.env</code>, pastas de dependências e arquivos temporários.
+        </p>
+      </div>
+    </article>
+
+    <!-- =========================================================
+         AULA 3
+         ========================================================= -->
+    <article id="aula-3" class="bloco-aula">
+      <header class="cabecalho-aula">
+        <span class="numero-aula">Aula 3</span>
+        <h2>Estrutura básica de uma aplicação back-end</h2>
+      </header>
+
+      <p>
+        Mesmo em projetos pequenos, jogar toda a lógica dentro de um único arquivo rapidamente torna a manutenção difícil, favorece duplicação de código e dificulta testes. Organizar a aplicação em camadas ou módulos com responsabilidades bem definidas é o primeiro passo para construir um back-end sustentável.
+      </p>
+
+      <h3>Separação de responsabilidades em camadas</h3>
+      <p>
+        Uma estrutura clássica e didática separa a aplicação em partes que conversam entre si de maneira organizada:
+      </p>
+      <ul>
+        <li><strong>Entrada / Rotas (Routes):</strong> mapeiam o endereço (URL) e o método HTTP para a função ou controlador correspondente.</li>
+        <li><strong>Controladores (Controllers):</strong> recebem a requisição, extraem parâmetros/corpo/cabeçalhos, chamam a camada de serviço ou regra de negócio e formatam a resposta HTTP.</li>
+        <li><strong>Serviços / Regras de Negócio (Services):</strong> concentram as regras do domínio da aplicação (validações, cálculos, fluxos de aprovação), mantendo a lógica desacoplada do protocolo HTTP.</li>
+        <li><strong>Acesso a Dados / Repositórios (Repositories / Models):</strong> encapsulam as consultas e operações de leitura/escrita no banco de dados ou fonte externa.</li>
+        <li><strong>Middlewares e Utilitários:</strong> funções transversais que interceptam requisições para logging, tratamento de erros, parsing de JSON ou autenticação.</li>
+      </ul>
+
+      <pre><code>meu-servico-back/
+├── src/
+│   ├── config/          # Configurações e leitura de variáveis de ambiente
+│   ├── routes/          # Definição de rotas e endpoints
+│   ├── controllers/     # Controle de requisição e resposta HTTP
+│   ├── services/        # Regras de negócio da aplicação
+│   ├── repositories/    # Acesso a dados e persistência
+│   ├── middlewares/     # Interceptadores (erros, logs, validação)
+│   └── app.js           # Montagem da aplicação e servidor
+├── .env.example
+├── .gitignore
+└── README.md</code></pre>
+
+      <h3>Exemplo conceitual de fluxo em camadas</h3>
+      <p>
+        Observe como o fluxo de uma operação (por exemplo, cadastrar um item ou consultar status) fica mais legível quando cada camada faz apenas o que lhe compete:
+      </p>
+
+      <pre><code>// Exemplo ilustrativo de organização em responsabilidades (conceito em JavaScript)
+function criarItemController(req, res, itemService) {
+  try {
+    const { nome, quantidade } = req.body;
+    const novoItem = itemService.cadastrarItem({ nome, quantidade });
+    return res.status(201).json({
+      mensagem: 'Item criado com sucesso',
+      dados: novoItem
+    });
+  } catch (erro) {
+    return res.status(400).json({
+      erro: erro.message || 'Dados inválidos'
+    });
+  }
+}</code></pre>
+
+      <h3>Tratamento de erros e respostas consistentes</h3>
+      <p>
+        Uma boa aplicação back-end não deixa erros internos vazarem sem controle nem responde de formas contraditórias a cada endpoint. Algumas práticas essenciais incluem:
+      </p>
+      <ul>
+        <li><strong>Status HTTP adequados:</strong> usar códigos coerentes (por exemplo, <code>200</code> para sucesso em consulta, <code>201</code> para recurso criado, <code>400</code> para requisição malformada/inválida, <code>404</code> para recurso inexistente e <code>500</code> para falha inesperada no servidor).</li>
+        <li><strong>Formato previsível de resposta:</strong> manter uma estrutura clara e consistente para sucessos e erros, sem expor detalhes sensíveis de pilha (<em>stack trace</em>) ou estrutura interna do banco em produção.</li>
+        <li><strong>Documentação mínima (<code>README.md</code>):</strong> registrar como rodar o projeto, quais variáveis são necessárias e quais rotas existem.</li>
+      </ul>
+
+      <div class="atividade-pratica">
+        <h4>Atividade Prática — Aula 3</h4>
+        <p>
+          Desenhe a árvore de pastas de um pequeno sistema back-end (por exemplo, gerenciamento de tarefas ou catálogo de livros) indicando o papel de cada pasta e escreva um <code>README.md</code> inicial explicando a estrutura do projeto e o fluxo de uma requisição desde a rota até a resposta.
+        </p>
+      </div>
+    </article>
+
+    <div class="navegacao-topo-aula">
+      <a href="index.html" class="link-voltar">&larr; Voltar ao sumário do 1º Bimestre</a>
+      <a href="#aula-1" class="link-voltar">Topo da Semana 1 &uarr;</a>
+    </div>
+
+  </main>
+
+  <footer class="rodape-principal">
+    <div class="container">
+      <p>Programação Back-End — 1º Bimestre (Semana 1) • Prof. Rafael Lapreza</p>
+    </div>
+  </footer>
+
+</body>
+</html>

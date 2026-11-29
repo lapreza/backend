@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Semana 3 — Bancos de Dados</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <header class="cabecalho-principal">
+    <div class="container">
+      <span class="etiqueta-disciplina">Programação Back-End • 1º Bimestre • Rafael Vainisckas Lapreza</span>
+      <h1>Semana 3 (S3): Bancos de Dados</h1>
+      <p class="subtitulo-cabecalho">
+        Aplicação prática de bancos de dados no back-end, modelo relacional com MySQL e modelo não relacional com MongoDB.
+      </p>
+    </div>
+  </header>
+
+  <nav class="nav-bimestres" aria-label="Navegação por Bimestre">
+    <div class="container">
+      <ul>
+        <li><a href="index.html" class="ativo">1º Bimestre</a></li>
+        <li><a href="2b/index.html">2º Bimestre</a></li>
+        <li><a href="3b/index.html">3º Bimestre</a></li>
+        <li><a href="4b/index.html">4º Bimestre</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <main class="container">
+
+    <div class="navegacao-topo-aula">
+      <a href="index.html" class="link-voltar">&larr; Voltar ao sumário do 1º Bimestre</a>
+      <span>Módulo S3 • 3 Aulas</span>
+    </div>
+
+    <aside class="indice-rapido-aulas" aria-label="Índice das aulas da semana">
+      <span>Conteúdo desta página:</span>
+      <ul>
+        <li><a href="#aula-1">Aula 1: Aplicação prática de bancos de dados com sistemas back-end</a></li>
+        <li><a href="#aula-2">Aula 2: Banco de dados relacionais com MySQL</a></li>
+        <li><a href="#aula-3">Aula 3: Banco de dados não relacionais com MongoDB</a></li>
+      </ul>
+    </aside>
+
+    <!-- =========================================================
+         AULA 1
+         ========================================================= -->
+    <article id="aula-1" class="bloco-aula">
+      <header class="cabecalho-aula">
+        <span class="numero-aula">Aula 1</span>
+        <h2>Aplicação prática de bancos de dados com sistemas back-end</h2>
+      </header>
+
+      <p>
+        Em aplicações reais, os dados precisam sobreviver ao encerramento de uma requisição HTTP, à troca de sessões e até à reinicialização de servidores. Um <strong>SGBD (Sistema de Gerenciamento de Banco de Dados)</strong> atua como a camada responsável por armazenar, organizar, consultar e proteger essas informações com segurança e desempenho.
+      </p>
+
+      <h3>Persistência, CRUD e ciclo de vida dos dados no back-end</h3>
+      <p>
+        Quase toda funcionalidade de um sistema back-end se apoia em operações fundamentais de manipulação de dados, conhecidas como <strong>CRUD</strong>:
+      </p>
+      <ul>
+        <li><strong>Create (Criar):</strong> inserir novos registros (por exemplo, cadastrar um aluno, abrir um chamado ou registrar um pedido).</li>
+        <li><strong>Read (Ler):</strong> consultar e filtrar dados existentes, muitas vezes aplicando paginação, ordenação e projeção apenas dos campos necessários.</li>
+        <li><strong>Update (Atualizar):</strong> modificar atributos de registros existentes (como alterar status, atualizar perfil ou corrigir quantidades), respeitando regras de negócio e integridade.</li>
+        <li><strong>Delete (Remover):</strong> excluir registros ou, em muitos sistemas corporativos, aplicar <em>soft delete</em> (marcar como inativo/excluído com data ou flag) para preservar histórico e auditoria.</li>
+      </ul>
+
+      <pre><code>// Fluxo típico de leitura no back-end: Rota -&gt; Serviço -&gt; Repositório/Banco
+async function buscarPedidoPorId(pedidoId, pedidoRepository) {
+  if (!pedidoId) {
+    throw new Error('Identificador do pedido é obrigatório');
+  }
+
+  const pedido = await pedidoRepository.findById(pedidoId);
+  if (!pedido) {
+    return null;
+  }
+
+  return pedido;
+}</code></pre>
+
+      <h3>Modelos de dados: Relacional vs. Não Relacional</h3>
+      <p>
+        A escolha entre um banco relacional ou não relacional depende da natureza dos dados, da previsibilidade do esquema, das relações entre entidades e dos padrões de consulta da aplicação.
+      </p>
+
+      <table class="tabela-tecnica">
+        <thead>
+          <tr>
+            <th>Critério</th>
+            <th>Relacional (ex.: MySQL, PostgreSQL)</th>
+            <th>Não Relacional / Documentos (ex.: MongoDB)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Estrutura</strong></td>
+            <td>Tabelas com linhas e colunas e esquema rígido/definido</td>
+            <td>Coleções de documentos (JSON / BSON) com estrutura flexível</td>
+          </tr>
+          <tr>
+            <td><strong>Relacionamentos</strong></td>
+            <td>Chaves primárias e estrangeiras; consultas com <code>JOIN</code></td>
+            <td>Documentos aninhados (<em>embedding</em>) ou referências entre coleções</td>
+          </tr>
+          <tr>
+            <td><strong>Cenários comuns</strong></td>
+            <td>Transações financeiras, cadastros estruturados, regras rígidas</td>
+            <td>Catálogos variáveis, logs/eventos, prototipagem ágil, documentos aninhados</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="nota-conceitual">
+        <strong>Boas práticas na comunicação entre back-end e banco</strong>
+        Utilize <em>connection pooling</em> (reaproveitamento de conexões) em vez de abrir e fechar conexão a cada requisição, aplique paginação em listagens grandes para não sobrecarregar memória e rede, e nunca exponha credenciais do banco no código-fonte.
+      </div>
+
+      <h3>Transações e consistência</h3>
+      <p>
+        Quando múltiplas operações dependem umas das outras — por exemplo, debitar saldo de uma conta e registrar o lançamento correspondente — o uso de <strong>transações</strong> garante que o conjunto seja concluído por inteiro ou desfeito em caso de falha, evitando estados inconsistentes.
+      </p>
+
+      <div class="atividade-pratica">
+        <h4>Atividade Prática — Aula 1</h4>
+        <p>
+          Escolha um sistema de biblioteca ou clínica odontológica, identifique três entidades principais, mapeie as operações de CRUD necessárias para cada uma e justifique qual modelo de banco (relacional, não relacional ou híbrido) seria mais adequado para o núcleo do sistema.
+        </p>
+      </div>
+    </article>
+
+    <!-- =========================================================
+         AULA 2
+         ========================================================= -->
+    <article id="aula-2" class="bloco-aula">
+      <header class="cabecalho-aula">
+        <span class="numero-aula">Aula 2</span>
+        <h2>Banco de dados relacionais com MySQL</h2>
+      </header>
+
+      <p>
+        O <strong>MySQL</strong> é um dos sistemas de gerenciamento de banco de dados relacionais mais utilizados em aplicações web. Ele organiza os dados em tabelas estruturadas e utiliza a linguagem <strong>SQL</strong> (<em>Structured Query Language</em>) para definir estruturas, manipular registros e controlar permissões.
+      </p>
+
+      <h3>Chaves, relacionamentos e integridade referencial</h3>
+      <p>
+        Em um banco relacional bem modelado, cada tabela representa uma entidade clara e evita redundância desnecessária:
+      </p>
+      <ul>
+        <li><strong>Chave primária (<code>PRIMARY KEY</code>):</strong> identifica unicamente cada linha da tabela (muitas vezes com <code>AUTO_INCREMENT</code> ou UUID).</li>
+        <li><strong>Chave estrangeira (<code>FOREIGN KEY</code>):</strong> cria o vínculo entre tabelas, garantindo <em>integridade referencial</em> (por exemplo, impedir que um pedido referencie um cliente inexistente).</li>
+        <li><strong>Cardinalidades comuns:</strong> <code>1:1</code> (um para um), <code>1:N</code> (um para muitos — o mais frequente, como um autor com vários livros) e <code>N:M</code> (muitos para muitos, resolvido por meio de uma tabela associativa/junção).</li>
+      </ul>
+
+      <pre><code>CREATE DATABASE IF NOT EXISTS escola_backend
+  CHARACTER SET utf8mb4
+  COLLATE utf8mb4_unicode_ci;
+
+USE escola_backend;
+
+CREATE TABLE cursos (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  nome VARCHAR(120) NOT NULL,
+  carga_horaria INT NOT NULL CHECK (carga_horaria &gt; 0)
+);
+
+CREATE TABLE alunos (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  nome VARCHAR(120) NOT NULL,
+  email VARCHAR(160) NOT NULL UNIQUE,
+  curso_id INT NOT NULL,
+  criado_em DATETIME DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT fk_alunos_curso
+    FOREIGN KEY (curso_id) REFERENCES cursos(id)
+    ON UPDATE CASCADE
+    ON DELETE RESTRICT
+);</code></pre>
+
+      <h3>Consultas SQL essenciais: INSERT, SELECT, UPDATE, DELETE e JOIN</h3>
+      <p>
+        Com as tabelas criadas, o back-end executa comandos SQL para inserir, consultar, atualizar ou remover dados. Ao combinar tabelas relacionadas, usamos <code>JOIN</code>.
+      </p>
+
+      <pre><code>-- Inserir curso e aluno
+INSERT INTO cursos (nome, carga_horaria) VALUES ('Programação Back-End', 80);
+INSERT INTO alunos (nome, email, curso_id) VALUES ('Ana Souza', 'ana@exemplo.com', 1);
+
+-- Consultar alunos com nome do curso
+SELECT a.id, a.nome, a.email, c.nome AS curso
+FROM alunos a
+INNER JOIN cursos c ON a.curso_id = c.id
+WHERE c.carga_horaria &gt;= 60
+ORDER BY a.nome ASC;
+
+-- Atualizar e remover registros com filtro explícito (WHERE)
+UPDATE alunos SET nome = 'Ana Beatriz Souza' WHERE id = 1;
+DELETE FROM alunos WHERE id = 999;</code></pre>
+
+      <div class="nota-conceitual">
+        <strong>Cuidado redobrado com UPDATE e DELETE sem WHERE</strong>
+        Executar <code>UPDATE</code> ou <code>DELETE</code> sem cláusula <code>WHERE</code> afeta todas as linhas da tabela. Sempre revise o filtro antes de executar e, em operações sensíveis, teste primeiro com um <code>SELECT</code> usando exatamente a mesma condição.
+      </div>
+
+      <h3>Índices e segurança nas consultas</h3>
+      <p>
+        Colunas frequentemente usadas em filtros (<code>WHERE</code>), ordenações (<code>ORDER BY</code>) ou junções (<code>JOIN</code>) se beneficiam de <strong>índices</strong> para acelerar buscas em tabelas maiores, embora índices adicionem custo de escrita em inserções e atualizações. No código da aplicação, sempre utilize <em>placeholders</em>/parâmetros preparados ao enviar valores vindos de requisições.
+      </p>
+
+      <div class="atividade-pratica">
+        <h4>Atividade Prática — Aula 2</h4>
+        <p>
+          Escreva o script SQL para criar duas tabelas relacionadas — <code>autores</code> e <code>livros</code> (em que cada livro pertence a um autor via chave estrangeira) — insira dois autores e três livros, e elabore uma consulta com <code>JOIN</code> que liste o título do livro, o ano e o nome do autor.
+        </p>
+      </div>
+    </article>
+
+    <!-- =========================================================
+         AULA 3
+         ========================================================= -->
+    <article id="aula-3" class="bloco-aula">
+      <header class="cabecalho-aula">
+        <span class="numero-aula">Aula 3</span>
+        <h2>Banco de dados não relacionais com MongoDB</h2>
+      </header>
+
+      <p>
+        O <strong>MongoDB</strong> é um banco de dados orientado a documentos que armazena registros em formato <strong>BSON</strong> (<em>Binary JSON</em>), muito próximo da estrutura de objetos JSON usada em APIs web e JavaScript/TypeScript. Os dados são agrupados em <strong>coleções</strong> (equivalentes aproximados a tabelas) compostas por <strong>documentos</strong> (equivalentes aproximados a registros).
+      </p>
+
+      <h3>Documentos, coleções e modelagem no MongoDB</h3>
+      <p>
+        Diferente do modelo tabular rígido, documentos dentro de uma mesma coleção não precisam ter exatamente os mesmos campos, o que facilita evoluir estruturas sem migrações pesadas de esquema. Na modelagem, duas abordagens se destacam:
+      </p>
+      <ul>
+        <li><strong>Embutir (<em>Embedding</em>):</strong> colocar subdocumentos ou arrays dentro do próprio documento principal quando os dados são acessados juntos e têm tamanho controlado (por exemplo, endereço de entrega ou itens de um pedido no momento da compra).</li>
+        <li><strong>Referenciar (<em>Referencing</em>):</strong> armazenar o <code>_id</code> de outro documento quando há relacionamento muito grande, compartilhado entre vários documentos ou atualizado com frequência independente (por exemplo, usuários e posts/comentários volumosos).</li>
+      </ul>
+
+      <pre><code>// Exemplo de documento na coleção "pedidos"
+{
+  "_id": ObjectId("6745a1b2c3d4e5f6a7b8c9d0"),
+  "codigoPedido": "PED-2026-0042",
+  "cliente": {
+    "nome": "Carlos Mendes",
+    "email": "carlos@exemplo.com"
+  },
+  "itens": [
+    { "produto": "Teclado Mecânico", "quantidade": 1, "precoUnitario": 299.90 },
+    { "produto": "Mouse Sem Fio", "quantidade": 2, "precoUnitario": 89.50 }
+  ],
+  "status": "pago",
+  "criadoEm": ISODate("2026-11-28T14:00:00Z")
+}</code></pre>
+
+      <h3>Operações básicas no MongoDB</h3>
+      <p>
+        As operações fundamentais seguem uma API baseada em documentos de filtro, projeção e atualização:
+      </p>
+
+      <pre><code>// Inserir documentos
+db.alunos.insertOne({
+  nome: "Lucas Ferreira",
+  turma: "ADS-3A",
+  interesses: ["API", "Docker", "Segurança"],
+  ativo: true
+});
+
+// Consultar com filtro e projeção (ocultando _id)
+db.alunos.find(
+  { turma: "ADS-3A", ativo: true },
+  { nome: 1, interesses: 1, _id: 0 }
+);
+
+// Atualizar campos específicos com $set
+db.alunos.updateOne(
+  { nome: "Lucas Ferreira" },
+  { $set: { ativo: false } }
+);
+
+// Remover documento correspondente
+db.alunos.deleteOne({ nome: "Lucas Ferreira" });</code></pre>
+
+      <div class="nota-conceitual">
+        <strong>Flexibilidade não dispensa validação</strong>
+        Mesmo que o MongoDB aceite documentos com campos variados por padrão, aplicações back-end profissionais devem validar o formato dos dados antes de persistir — seja na camada de aplicação (com schemas de validação) ou usando <em>JSON Schema Validation</em> na própria coleção.
+      </div>
+
+      <h3>Quando escolher MySQL ou MongoDB?</h3>
+      <ul>
+        <li><strong>Prefira MySQL</strong> quando o domínio exige relações complexas entre múltiplas entidades, consultas cruzadas variadas, regras de integridade rígidas no banco e transações multi-tabela tradicionais.</li>
+        <li><strong>Prefira MongoDB</strong> quando os dados têm estrutura documental natural, variam entre tipos de itens ou evoluem rapidamente sem exigir alterações constantes de esquema.</li>
+        <li><strong>Arquitetura poliglota:</strong> muitos sistemas combinam ambos — por exemplo, usando MySQL para usuários, permissões e faturamento, e MongoDB para catálogos flexíveis, logs ou configurações dinâmicas.</li>
+      </ul>
+
+      <div class="atividade-pratica">
+        <h4>Atividade Prática — Aula 3</h4>
+        <p>
+          Modele um documento JSON para uma coleção <code>postagens</code> de um blog técnico contendo título, autor, tags, data de publicação e um array de comentários. Em seguida, escreva os comandos de inserção, consulta filtrando por uma tag específica e atualização usando <code>$set</code>.
+        </p>
+      </div>
+    </article>
+
+    <div class="navegacao-topo-aula">
+      <a href="index.html" class="link-voltar">&larr; Voltar ao sumário do 1º Bimestre</a>
+      <a href="#aula-1" class="link-voltar">Topo da Semana 3 &uarr;</a>
+    </div>
+
+  </main>
+
+  <footer class="rodape-principal">
+    <div class="container">
+      <p>Programação Back-End — 1º Bimestre (Semana 3) • Rafael Vainisckas Lapreza</p>
+    </div>
+  </footer>
+
+</body>
+</html>

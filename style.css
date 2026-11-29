@@ -1,0 +1,445 @@
+/* =========================================================
+   ESTILO GERAL - PROGRAMAÇÃO BACK-END
+   Paleta: Cinza Sóbrio e Marrom Terroso / Café
+   ========================================================= */
+
+:root {
+  --bg-pagina: #f2f1ef;
+  --bg-superficie: #ffffff;
+  --bg-destaque: #e9e6e2;
+  --bg-codigo: #262423;
+
+  --cinza-escuro: #2b2a29;
+  --cinza-medio: #575451;
+  --cinza-claro: #8c8884;
+  --borda-sutil: #d4cfc9;
+
+  --marrom-primario: #5c4033;
+  --marrom-escuro: #3e2a21;
+  --marrom-suave: #8b6b5d;
+  --marrom-fundo: #f5efe6;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: 'Segoe UI', system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif;
+  background-color: var(--bg-pagina);
+  color: var(--cinza-escuro);
+  line-height: 1.65;
+  font-size: 16px;
+}
+
+/* Cabeçalho Principal */
+.cabecalho-principal {
+  background-color: var(--cinza-escuro);
+  color: #f7f5f2;
+  border-bottom: 5px solid var(--marrom-primario);
+  padding: 2.2rem 1.5rem;
+}
+
+.container {
+  max-width: 1020px;
+  margin: 0 auto;
+}
+
+.etiqueta-disciplina {
+  display: inline-block;
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  color: #d6c7bc;
+  font-weight: 600;
+  margin-bottom: 0.4rem;
+}
+
+.cabecalho-principal h1 {
+  font-size: 2rem;
+  font-weight: 700;
+  color: #ffffff;
+  margin-bottom: 0.4rem;
+}
+
+.subtitulo-cabecalho {
+  color: #cfcac4;
+  font-size: 1rem;
+  max-width: 720px;
+}
+
+/* Barra de Navegação de Bimestres */
+.nav-bimestres {
+  background-color: var(--marrom-escuro);
+  border-bottom: 1px solid #2b1d17;
+}
+
+.nav-bimestres ul {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.nav-bimestres li a {
+  display: block;
+  padding: 0.85rem 1.4rem;
+  color: #e8e2dc;
+  text-decoration: none;
+  font-size: 0.95rem;
+  font-weight: 500;
+  border-right: 1px solid rgba(255, 255, 255, 0.08);
+  transition: background-color 0.2s ease;
+}
+
+.nav-bimestres li a:hover {
+  background-color: var(--marrom-primario);
+  color: #ffffff;
+}
+
+.nav-bimestres li a.ativo {
+  background-color: var(--marrom-primario);
+  color: #ffffff;
+  font-weight: 700;
+  box-shadow: inset 0 -3px 0 #d6c7bc;
+}
+
+/* Conteúdo Principal */
+main.container {
+  padding: 2.2rem 1.5rem 3.5rem;
+}
+
+.caixa-introducao {
+  background-color: var(--bg-superficie);
+  border: 1px solid var(--borda-sutil);
+  border-left: 5px solid var(--marrom-primario);
+  padding: 1.4rem 1.6rem;
+  margin-bottom: 2rem;
+}
+
+.caixa-introducao h2 {
+  font-size: 1.25rem;
+  color: var(--marrom-escuro);
+  margin-bottom: 0.5rem;
+}
+
+.caixa-introducao p {
+  color: var(--cinza-medio);
+}
+
+/* Grade de Semanas (Index) */
+.lista-semanas {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.card-semana {
+  background-color: var(--bg-superficie);
+  border: 1px solid var(--borda-sutil);
+  padding: 1.5rem;
+  transition: border-color 0.2s ease;
+}
+
+.card-semana:hover {
+  border-color: var(--marrom-primario);
+}
+
+.card-semana-topo {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  border-bottom: 1px solid var(--bg-destaque);
+  padding-bottom: 0.75rem;
+  margin-bottom: 0.9rem;
+}
+
+.tag-semana {
+  font-size: 0.85rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  color: var(--marrom-primario);
+}
+
+.card-semana h3 {
+  font-size: 1.25rem;
+  color: var(--cinza-escuro);
+  margin-top: 0.2rem;
+}
+
+.descricao-semana {
+  color: var(--cinza-medio);
+  margin-bottom: 1rem;
+  font-size: 0.96rem;
+}
+
+.lista-aulas-resumo {
+  list-style: none;
+  background-color: var(--bg-destaque);
+  padding: 0.9rem 1.1rem;
+  margin-bottom: 1.1rem;
+  border-left: 3px solid var(--cinza-medio);
+}
+
+.lista-aulas-resumo li {
+  font-size: 0.92rem;
+  color: var(--cinza-escuro);
+  padding: 0.2rem 0;
+}
+
+.lista-aulas-resumo li strong {
+  color: var(--marrom-escuro);
+}
+
+.btn-acessar {
+  display: inline-block;
+  background-color: var(--cinza-escuro);
+  color: #ffffff;
+  text-decoration: none;
+  padding: 0.6rem 1.2rem;
+  font-size: 0.92rem;
+  font-weight: 600;
+  border: 1px solid var(--cinza-escuro);
+  transition: background-color 0.2s ease;
+}
+
+.btn-acessar:hover {
+  background-color: var(--marrom-primario);
+  border-color: var(--marrom-primario);
+}
+
+/* =========================================================
+   CLASSES PARA AS PÁGINAS DE SEMANA (AULA 1, AULA 2, AULA 3)
+   ========================================================= */
+
+.navegacao-topo-aula {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+  padding-bottom: 0.8rem;
+  border-bottom: 1px solid var(--borda-sutil);
+}
+
+.link-voltar {
+  color: var(--marrom-primario);
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 0.95rem;
+}
+
+.link-voltar:hover {
+  text-decoration: underline;
+}
+
+.indice-rapido-aulas {
+  background-color: var(--bg-destaque);
+  border: 1px solid var(--borda-sutil);
+  padding: 1rem 1.3rem;
+  margin-bottom: 2rem;
+}
+
+.indice-rapido-aulas span {
+  display: block;
+  font-size: 0.85rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--cinza-medio);
+  margin-bottom: 0.5rem;
+}
+
+.indice-rapido-aulas ul {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.2rem;
+}
+
+.indice-rapido-aulas a {
+  color: var(--marrom-escuro);
+  font-weight: 600;
+  text-decoration: none;
+  font-size: 0.95rem;
+}
+
+.indice-rapido-aulas a:hover {
+  text-decoration: underline;
+}
+
+.bloco-aula {
+  background-color: var(--bg-superficie);
+  border: 1px solid var(--borda-sutil);
+  border-top: 5px solid var(--marrom-primario);
+  padding: 2rem 1.8rem;
+  margin-bottom: 2.5rem;
+}
+
+.cabecalho-aula {
+  border-bottom: 2px solid var(--bg-destaque);
+  padding-bottom: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.numero-aula {
+  display: inline-block;
+  background-color: var(--marrom-primario);
+  color: #ffffff;
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  padding: 0.25rem 0.65rem;
+  letter-spacing: 0.8px;
+  margin-bottom: 0.5rem;
+}
+
+.cabecalho-aula h2 {
+  font-size: 1.55rem;
+  color: var(--cinza-escuro);
+}
+
+.bloco-aula h3 {
+  font-size: 1.2rem;
+  color: var(--marrom-escuro);
+  margin: 1.6rem 0 0.7rem;
+  padding-bottom: 0.25rem;
+  border-bottom: 1px solid var(--bg-destaque);
+}
+
+.bloco-aula h4 {
+  font-size: 1.05rem;
+  color: var(--cinza-escuro);
+  margin: 1.2rem 0 0.5rem;
+}
+
+.bloco-aula p {
+  margin-bottom: 1rem;
+  color: var(--cinza-escuro);
+}
+
+.bloco-aula ul,
+.bloco-aula ol {
+  margin: 0.6rem 0 1.2rem 1.5rem;
+}
+
+.bloco-aula li {
+  margin-bottom: 0.45rem;
+}
+
+/* Blocos de Código e Exemplos */
+pre {
+  background-color: var(--bg-codigo);
+  color: #f0ede9;
+  padding: 1.1rem 1.3rem;
+  overflow-x: auto;
+  font-family: 'Consolas', 'Courier New', monospace;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  border-left: 4px solid var(--marrom-suave);
+  margin: 1rem 0 1.4rem;
+}
+
+code {
+  font-family: 'Consolas', 'Courier New', monospace;
+  background-color: var(--bg-destaque);
+  color: var(--marrom-escuro);
+  padding: 0.15rem 0.35rem;
+  font-size: 0.9em;
+}
+
+pre code {
+  background-color: transparent;
+  color: inherit;
+  padding: 0;
+}
+
+/* Caixas de Nota, Atenção e Exercício Prático */
+.nota-conceitual {
+  background-color: var(--marrom-fundo);
+  border-left: 4px solid var(--marrom-primario);
+  padding: 1rem 1.25rem;
+  margin: 1.2rem 0;
+}
+
+.nota-conceitual strong {
+  color: var(--marrom-escuro);
+  display: block;
+  margin-bottom: 0.3rem;
+}
+
+.atividade-pratica {
+  background-color: var(--bg-destaque);
+  border: 1px solid var(--borda-sutil);
+  border-left: 4px solid var(--cinza-escuro);
+  padding: 1.2rem 1.4rem;
+  margin-top: 1.6rem;
+}
+
+.atividade-pratica h4 {
+  margin-top: 0;
+  color: var(--cinza-escuro);
+  text-transform: uppercase;
+  font-size: 0.92rem;
+  letter-spacing: 0.5px;
+}
+
+/* Tabelas Técnicas */
+.tabela-tecnica {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1.2rem 0 1.5rem;
+  font-size: 0.94rem;
+}
+
+.tabela-tecnica th {
+  background-color: var(--cinza-escuro);
+  color: #ffffff;
+  text-align: left;
+  padding: 0.75rem 0.9rem;
+  border: 1px solid var(--cinza-escuro);
+}
+
+.tabela-tecnica td {
+  padding: 0.7rem 0.9rem;
+  border: 1px solid var(--borda-sutil);
+  background-color: #ffffff;
+}
+
+.tabela-tecnica tr:nth-child(even) td {
+  background-color: #f9f8f6;
+}
+
+/* Rodapé */
+.rodape-principal {
+  background-color: var(--cinza-escuro);
+  color: #cfcac4;
+  text-align: center;
+  padding: 1.5rem;
+  font-size: 0.9rem;
+  border-top: 4px solid var(--marrom-primario);
+}
+
+/* Responsividade */
+@media (max-width: 680px) {
+  .cabecalho-principal h1 {
+    font-size: 1.55rem;
+  }
+
+  .nav-bimestres ul {
+    flex-direction: column;
+  }
+
+  .nav-bimestres li a {
+    border-right: none;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  .bloco-aula {
+    padding: 1.4rem 1.1rem;
+  }
+}

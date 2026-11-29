@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Semana 2 — Redes e Segurança em Desenvolvimento para Web</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <header class="cabecalho-principal">
+    <div class="container">
+      <span class="etiqueta-disciplina">Programação Back-End • 1º Bimestre • Rafael Vainisckas Lapreza</span>
+      <h1>Semana 2 (S2): Redes e Segurança em Desenvolvimento para Web</h1>
+      <p class="subtitulo-cabecalho">
+        Fundamentos de redes e protocolos, segurança aplicada a aplicações web e controle de versão com Git.
+      </p>
+    </div>
+  </header>
+
+  <nav class="nav-bimestres" aria-label="Navegação por Bimestre">
+    <div class="container">
+      <ul>
+        <li><a href="index.html" class="ativo">1º Bimestre</a></li>
+        <li><a href="2b/index.html">2º Bimestre</a></li>
+        <li><a href="3b/index.html">3º Bimestre</a></li>
+        <li><a href="4b/index.html">4º Bimestre</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <main class="container">
+
+    <div class="navegacao-topo-aula">
+      <a href="index.html" class="link-voltar">&larr; Voltar ao sumário do 1º Bimestre</a>
+      <span>Módulo S2 • 3 Aulas</span>
+    </div>
+
+    <aside class="indice-rapido-aulas" aria-label="Índice das aulas da semana">
+      <span>Conteúdo desta página:</span>
+      <ul>
+        <li><a href="#aula-1">Aula 1: Fundamentos de redes e protocolos</a></li>
+        <li><a href="#aula-2">Aula 2: Segurança em desenvolvimento para web</a></li>
+        <li><a href="#aula-3">Aula 3: Controle de versão com Git</a></li>
+      </ul>
+    </aside>
+
+    <!-- =========================================================
+         AULA 1
+         ========================================================= -->
+    <article id="aula-1" class="bloco-aula">
+      <header class="cabecalho-aula">
+        <span class="numero-aula">Aula 1</span>
+        <h2>Fundamentos de redes e protocolos</h2>
+      </header>
+
+      <p>
+        Uma aplicação back-end não existe isolada: ela depende de redes de computadores para receber requisições e enviar respostas. Compreender como os dados viajam entre dispositivos, como endereços são resolvidos e como os principais protocolos da web funcionam evita gargalos e facilita o diagnóstico de falhas de comunicação.
+      </p>
+
+      <h3>Endereçamento IP, DNS, portas e sockets</h3>
+      <ul>
+        <li><strong>Endereço IP:</strong> identifica unicamente uma interface de rede em uma rede IP (como IPv4, no formato <code>192.168.1.10</code>, ou IPv6, mais extenso para atender ao crescimento de dispositivos).</li>
+        <li><strong>DNS (Domain Name System):</strong> traduz nomes legíveis por humanos (como <code>exemplo.com.br</code>) em endereços IP por meio de uma hierarquia distribuída de servidores, permitindo que mudanças de IP ocorram sem que o usuário precise decorar números.</li>
+        <li><strong>Portas (0 a 65535):</strong> enquanto o IP identifica a máquina na rede, a porta identifica o processo ou serviço específico que escuta conexões nela (por exemplo, porta <code>80</code> para HTTP, <code>443</code> para HTTPS, <code>3306</code> para MySQL e <code>5432</code> para PostgreSQL).</li>
+        <li><strong>Socket:</strong> abstração que combina endereço IP, protocolo de transporte e porta para estabelecer e gerenciar uma canal de comunicação entre cliente e servidor.</li>
+      </ul>
+
+      <h3>TCP/IP, HTTP/HTTPS e estrutura das mensagens</h3>
+      <p>
+        Na família de protocolos <strong>TCP/IP</strong>, o <strong>TCP</strong> (<em>Transmission Control Protocol</em>) entrega dados orientados à conexão, confiáveis, ordenados e com controle de fluxo/congestionamento — ideal para tráfego web, APIs e bancos de dados. Já o <strong>UDP</strong> prioriza baixa latência e rapidez sem garantia de entrega ou ordem, sendo comum em transmissões de tempo real, jogos e consultas específicas.
+      </p>
+      <p>
+        Sobre o TCP opera o <strong>HTTP</strong> (<em>Hypertext Transfer Protocol</em>), um protocolo baseado em texto/estrutura de requisição e resposta. O <strong>HTTPS</strong> adiciona a camada criptográfica <strong>TLS</strong> (<em>Transport Layer Security</em>) para garantir confidencialidade (ninguém lê o conteúdo no meio do caminho), integridade (ninguém altera sem ser detectado) e autenticidade do servidor por meio de certificados digitais.
+      </p>
+
+      <pre><code>GET /api/produtos?categoria=livros HTTP/1.1
+Host: api.exemplo.com.br
+User-Agent: ClienteAcademico/1.0
+Accept: application/json
+Authorization: Bearer token_de_exemplo</code></pre>
+
+      <pre><code>HTTP/1.1 200 OK
+Content-Type: application/json; charset=utf-8
+Cache-Control: no-store
+
+{
+  "pagina": 1,
+  "itens": [
+    { "id": 10, "titulo": "Fundamentos de Redes" }
+  ]
+}</code></pre>
+
+      <h3>Métodos HTTP e famílias de códigos de status</h3>
+      <table class="tabela-tecnica">
+        <thead>
+          <tr>
+            <th>Recurso / Categoria</th>
+            <th>Papel no protocolo HTTP</th>
+            <th>Exemplos comuns</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Métodos HTTP</strong></td>
+            <td>Indicam a operação pretendida sobre o recurso</td>
+            <td><code>GET</code> (ler), <code>POST</code> (criar), <code>PUT</code>/<code>PATCH</code> (atualizar), <code>DELETE</code> (remover), <code>OPTIONS</code></td>
+          </tr>
+          <tr>
+            <td><strong>Status 2xx (Sucesso)</strong></td>
+            <td>A requisição foi recebida, compreendida e aceita</td>
+            <td><code>200 OK</code>, <code>201 Created</code>, <code>204 No Content</code></td>
+          </tr>
+          <tr>
+            <td><strong>Status 3xx (Redirecionamento)</strong></td>
+            <td>O cliente deve tomar ação adicional para concluir</td>
+            <td><code>301 Moved Permanently</code>, <code>302 Found</code>, <code>304 Not Modified</code></td>
+          </tr>
+          <tr>
+            <td><strong>Status 4xx (Erro do cliente)</strong></td>
+            <td>Sintaxe inválida, falha de autenticação/permissão ou recurso ausente</td>
+            <td><code>400 Bad Request</code>, <code>401 Unauthorized</code>, <code>403 Forbidden</code>, <code>404 Not Found</code>, <code>422 Unprocessable Content</code></td>
+          </tr>
+          <tr>
+            <td><strong>Status 5xx (Erro do servidor)</strong></td>
+            <td>O servidor falhou ao cumprir uma requisição aparentemente válida</td>
+            <td><code>500 Internal Server Error</code>, <code>502 Bad Gateway</code>, <code>503 Service Unavailable</code></td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="nota-conceitual">
+        <strong>Idempotência e semântica de métodos</strong>
+        Um método é <em>idempotente</em> quando executar a mesma requisição uma ou várias vezes produz o mesmo estado final no servidor (como <code>GET</code>, <code>PUT</code> e <code>DELETE</code>, descontando variações de código de status após a primeira remoção). Já <code>POST</code> normalmente não é idempotente, pois repetir o envio pode criar registros duplicados se não houver controle adequado.
+      </div>
+
+      <div class="atividade-pratica">
+        <h4>Atividade Prática — Aula 1</h4>
+        <p>
+          Analise o fluxo de acesso a <code>https://meusistema.exemplo.com/cursos</code> e descreva o papel do DNS, do TLS/HTTPS, do método HTTP, dos cabeçalhos e do código de status apropriado para: (a) listagem bem-sucedida, (b) tentativa de criação sem token válido e (c) busca por um curso inexistente.
+        </p>
+      </div>
+    </article>
+
+    <!-- =========================================================
+         AULA 2
+         ========================================================= -->
+    <article id="aula-2" class="bloco-aula">
+      <header class="cabecalho-aula">
+        <span class="numero-aula">Aula 2</span>
+        <h2>Segurança em desenvolvimento para web</h2>
+      </header>
+
+      <p>
+        Aplicações web ficam expostas a requisições maliciosas desde o momento em que são publicadas. Pensar em segurança no back-end não significa adicionar uma "camada mágica" no final do projeto, mas aplicar princípios de defesa em profundidade, validação rigorosa e gestão correta de identidade e dados.
+      </p>
+
+      <h3>Ameaças comuns e como mitigá-las no back-end</h3>
+      <ul>
+        <li><strong>Injeção (SQL Injection, Command Injection, etc.):</strong> ocorre quando dados fornecidos pelo usuário são concatenados diretamente em comandos interpretados (como consultas SQL). A mitigação central é usar <strong>consultas parametrizadas / prepared statements</strong> ou camadas de acesso seguras, nunca montando queries com concatenação de strings vindas da entrada.</li>
+        <li><strong>XSS (Cross-Site Scripting):</strong> acontece quando scripts maliciosos são injetados e executados no navegador de outras vítimas. No back-end, deve-se validar/sanitizar entradas, escapar saídas quando renderizar HTML e configurar cabeçalhos adequados (como <code>Content-Security-Policy</code>).</li>
+        <li><strong>CSRF (Cross-Site Request Forgery):</strong> ocorre quando um site terceiro induz o navegador do usuário autenticado a enviar uma requisição indesejada usando credenciais enviadas automaticamente (como cookies). Mitiga-se com tokens anti-CSRF, atributos de cookie como <code>SameSite</code> e arquiteturas adequadas de autenticação.</li>
+        <li><strong>Broken Access Control / IDOR:</strong> falha de autorização quando um usuário acessa ou altera recursos de outro usuário apenas trocando um identificador na URL (por exemplo, <code>/pedidos/105</code> para <code>/pedidos/106</code>). Todo endpoint protegido deve verificar a posse ou permissão do recurso no servidor.</li>
+      </ul>
+
+      <pre><code>// Exemplo conceitual seguro: consulta parametrizada (evita SQL Injection)
+const sql = 'SELECT id, nome, email FROM usuarios WHERE email = ? AND ativo = 1';
+const parametros = [emailNormalizado];
+// O driver/banco trata o valor como dado, nunca como trecho de comando SQL</code></pre>
+
+      <h3>Senhas, hashing e controle de acesso</h3>
+      <p>
+        Senhas de usuários <strong>nunca devem ser armazenadas em texto puro</strong> nem com criptografia reversível simples ou algoritmos rápidos de hash genérico (como MD5 ou SHA-1), que são vulneráveis a ataques de força bruta e tabelas pré-calculadas. Em vez disso, utilizam-se funções de derivação/hash lentas e com <em>salt</em> único por usuário, como <strong>bcrypt</strong>, <strong>Argon2</strong> ou <strong>PBKDF2</strong>.
+      </p>
+      <ul>
+        <li><strong>Autenticação vs. Autorização:</strong> autenticação responde <em>"quem é você?"</em> (login, credenciais, tokens); autorização responde <em>"o que você pode fazer?"</em> (perfis, papéis/RBAC e verificação de propriedade do recurso).</li>
+        <li><strong>Princípio do menor privilégio:</strong> usuários, serviços e contas de banco de dados devem ter apenas as permissões estritamente necessárias para cumprir sua função.</li>
+      </ul>
+
+      <div class="nota-conceitual">
+        <strong>Nunca confie em dados enviados pelo cliente para cálculos críticos</strong>
+        Valores monetários, descontos, papéis de permissão (<code>role: "admin"</code>) ou status de pagamento enviados no corpo de uma requisição devem ser calculados ou validados no back-end a partir de fontes confiáveis (como o banco de dados ou regras internas).
+      </div>
+
+      <h3>Boas práticas adicionais de proteção</h3>
+      <ul>
+        <li><strong>Validação de entrada (allowlist):</strong> valide tipos, formatos, faixas de valores e campos obrigatórios logo na entrada; rejeite entradas fora do esperado com status <code>400</code> ou <code>422</code>.</li>
+        <li><strong>Rate limiting e proteção contra abuso:</strong> limite tentativas repetidas de login ou requisições excessivas por IP/usuário para reduzir impactos de força bruta e negação de serviço.</li>
+        <li><strong>Exposição mínima de informações:</strong> desative detalhes internos de erro em produção e evite retornar dados sensíveis (como hash de senha ou segredos) em respostas JSON.</li>
+      </ul>
+
+      <div class="atividade-pratica">
+        <h4>Atividade Prática — Aula 2</h4>
+        <p>
+          Explique com suas palavras a diferença entre <em>autenticação</em> e <em>autorização</em> e dê um exemplo de falha de autorização (como IDOR) em um sistema de prontuários ou faturas. Em seguida, liste três medidas indispensáveis ao armazenar senhas de usuários no banco de dados.
+        </p>
+      </div>
+    </article>
+
+    <!-- =========================================================
+         AULA 3
+         ========================================================= -->
+    <article id="aula-3" class="bloco-aula">
+      <header class="cabecalho-aula">
+        <span class="numero-aula">Aula 3</span>
+        <h2>Controle de versão com Git</h2>
+      </header>
+
+      <p>
+        Desenvolver software sem controle de versão torna arriscado testar mudanças, desfazer regressões e colaborar com outras pessoas. O <strong>Git</strong> é um sistema de controle de versão distribuído que registra o histórico de alterações do projeto em <em>commits</em>, permitindo navegar entre estados do código e trabalhar em ramificações isoladas.
+      </p>
+
+      <h3>Áreas do Git e fluxo de trabalho local</h3>
+      <p>
+        Para usar o Git com segurança no dia a dia, é essencial entender os três estados principais dos arquivos no repositório local:
+      </p>
+      <ul>
+        <li><strong>Working Directory (diretório de trabalho):</strong> onde você edita, cria e remove arquivos normalmente.</li>
+        <li><strong>Staging Area / Index (área de preparação):</strong> onde você seleciona exatamente quais alterações entrarão no próximo snapshot (<code>git add</code>).</li>
+        <li><strong>Repository / Histórico (.git):</strong> onde cada confirmação (<code>git commit</code>) grava permanentemente o estado preparado, autor, data e mensagem.</li>
+      </ul>
+
+      <pre><code># Configuração inicial de identidade (uma vez por máquina ou por repositório)
+git config --global user.name "Seu Nome"
+git config --global user.email "seu.email@exemplo.com"
+
+# Inicializar repositório, verificar status e registrar alterações
+git init
+git status
+git add .
+git commit -m "feat: estrutura inicial do projeto back-end"
+
+# Consultar histórico resumido
+git log --oneline --graph --decorate</code></pre>
+
+      <h3>Branches, merges e repositórios remotos</h3>
+      <p>
+        As <strong>branches</strong> (ramificações) permitem desenvolver uma nova funcionalidade ou corrigir um bug sem comprometer a linha principal de código (geralmente <code>main</code>). Após concluir e testar a mudança, você integra a branch de volta usando <code>git merge</code> (ou fluxo de <em>Pull Request</em> / <em>Merge Request</em> em plataformas remotas).
+      </p>
+
+      <pre><code># Criar e mudar para uma nova branch de trabalho
+git switch -c feat/rotas-usuarios
+
+# Após commits na branch, voltar para main e integrar
+git switch main
+git merge feat/rotas-usuarios
+
+# Sincronizar com repositório remoto (ex.: GitHub / GitLab)
+git remote add origin https://github.com/usuario/meu-repositorio.git
+git push -u origin main
+git pull</code></pre>
+
+      <h3>Boas práticas de versionamento</h3>
+      <ul>
+        <li><strong>Mensagens de commit claras e objetivas:</strong> descreva o que foi feito e por que, evitando mensagens vagas como <code>"arrumei"</code> ou <code>"teste123"</code>.</li>
+        <li><strong>Commits atômicos e frequentes:</strong> agrupe alterações relacionadas a uma única tarefa lógica em vez de misturar refatorações, formatação e novas rotas num commit gigante.</li>
+        <li><strong>Uso correto do <code>.gitignore</code>:</strong> ignore pastas geradas ou sensíveis (como <code>node_modules/</code>, <code>venv/</code>, <code>__pycache__/</code>, <code>.env</code> e arquivos de build/log). Se um arquivo já tiver sido commitado antes de entrar no <code>.gitignore</code>, é preciso removê-lo do índice com <code>git rm --cached &lt;arquivo&gt;</code>.</li>
+      </ul>
+
+      <div class="nota-conceitual">
+        <strong>Conflitos de merge fazem parte do processo</strong>
+        Quando duas branches alteram as mesmas linhas de um arquivo de formas diferentes, o Git marca um conflito para resolução manual. Abra o arquivo em conflito, decida qual versão manter ou combinar, remova os marcadores <code>&lt;&lt;&lt;&lt;&lt;&lt;&lt;</code>, <code>=======</code> e <code>&gt;&gt;&gt;&gt;&gt;&gt;&gt;</code>, execute <code>git add</code> e finalize o <code>git commit</code>.
+      </div>
+
+      <div class="atividade-pratica">
+        <h4>Atividade Prática — Aula 3</h4>
+        <p>
+          Crie um repositório local com um arquivo <code>README.md</code> e um <code>.gitignore</code>, faça seu primeiro commit, crie uma branch (por exemplo <code>feat/documentacao-api</code>), faça mais um commit nela e realize o merge para a branch principal. Em seguida, simule um conflito simples na mesma linha de um arquivo e resolva-o registrando o histórico com <code>git log --oneline</code>.
+        </p>
+      </div>
+    </article>
+
+    <div class="navegacao-topo-aula">
+      <a href="index.html" class="link-voltar">&larr; Voltar ao sumário do 1º Bimestre</a>
+      <a href="#aula-1" class="link-voltar">Topo da Semana 2 &uarr;</a>
+    </div>
+
+  </main>
+
+  <footer class="rodape-principal">
+    <div class="container">
+      <p>Programação Back-End — 1º Bimestre (Semana 2) • Rafael Vainisckas Lapreza</p>
+    </div>
+  </footer>
+
+</body>
+</html>

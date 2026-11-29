@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Semana 7 — Aplicações Práticas Avançadas</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <header class="cabecalho-principal">
+    <div class="container">
+      <span class="etiqueta-disciplina">Programação Back-End • 1º Bimestre • Rafael Vainisckas Lapreza</span>
+      <h1>Semana 7 (S7): Aplicações Práticas Avançadas</h1>
+      <p class="subtitulo-cabecalho">
+        Sistemas de autenticação e autorização, consumo e integração com APIs externas e comunicação bidirecional em tempo real com WebSockets.
+      </p>
+    </div>
+  </header>
+
+  <nav class="nav-bimestres" aria-label="Navegação por Bimestre">
+    <div class="container">
+      <ul>
+        <li><a href="index.html" class="ativo">1º Bimestre</a></li>
+        <li><a href="2b/index.html">2º Bimestre</a></li>
+        <li><a href="3b/index.html">3º Bimestre</a></li>
+        <li><a href="4b/index.html">4º Bimestre</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <main class="container">
+
+    <div class="navegacao-topo-aula">
+      <a href="index.html" class="link-voltar">&larr; Voltar ao sumário do 1º Bimestre</a>
+      <span>Módulo S7 • 3 Aulas</span>
+    </div>
+
+    <aside class="indice-rapido-aulas" aria-label="Índice das aulas da semana">
+      <span>Conteúdo desta página:</span>
+      <ul>
+        <li><a href="#aula-1">Aula 1: Implementação de autenticação e autorização</a></li>
+        <li><a href="#aula-2">Aula 2: Integração com APIs externas</a></li>
+        <li><a href="#aula-3">Aula 3: Implementação de WebSockets para comunicação em tempo real</a></li>
+      </ul>
+    </aside>
+
+    <!-- =========================================================
+         AULA 1
+         ========================================================= -->
+    <article id="aula-1" class="bloco-aula">
+      <header class="cabecalho-aula">
+        <span class="numero-aula">Aula 1</span>
+        <h2>Implementação de autenticação e autorização</h2>
+      </header>
+
+      <p>
+        Quase toda aplicação back-end real precisa saber quem está fazendo uma requisição e o que essa identidade tem permissão para executar. Separar claramente <strong>autenticação</strong> (verificação de identidade) de <strong>autorização</strong> (verificação de permissão) é essencial para evitar falhas de segurança e acessos indevidos.
+      </p>
+
+      <h3>Sessões vs. Tokens (ex.: JWT) e verificação de senha</h3>
+      <p>
+        No processo de login, o usuário envia credenciais (como e-mail/usuário e senha). No back-end, a senha informada é comparada com o hash armazenado no banco usando funções adequadas de verificação (como <code>bcrypt</code> ou <code>Argon2</code>), nunca em texto puro. Uma vez autenticada, a sessão ou identidade pode ser mantida de diferentes formas:
+      </p>
+      <ul>
+        <li><strong>Sessões no servidor / Cookies:</strong> o servidor cria um identificador de sessão armazenado em memória, banco ou cache e envia um cookie ao cliente (preferencialmente com flags como <code>HttpOnly</code>, <code>Secure</code> e <code>SameSite</code> quando aplicável).</li>
+        <li><strong>Tokens assinados (como JWT — <em>JSON Web Token</em>):</strong> o back-end emite um token assinado criptograficamente contendo claims (como identificador do usuário, perfil e expiração <code>exp</code>), enviado geralmente no cabeçalho <code>Authorization: Bearer &lt;token&gt;</code>. A assinatura garante integridade, mas não torna o payload secreto — não coloque senhas ou segredos dentro do payload de um JWT.</li>
+      </ul>
+
+      <pre><code>// Exemplo conceitual de middleware de autenticação e verificação de perfil (RBAC)
+function exigirAutenticacao(verificarToken) {
+  return (req, res, next) =&gt; {
+    const cabecalhoAuth = req.headers.authorization || '';
+    const [tipo, token] = cabecalhoAuth.split(' ');
+
+    if (tipo !== 'Bearer' || !token) {
+      return res.status(401).json({ erro: 'Token de autenticação ausente ou inválido' });
+    }
+
+    try {
+      const payload = verificarToken(token); // ex.: sub, role, exp
+      req.usuario = payload;
+      return next();
+    } catch (erro) {
+      return res.status(401).json({ erro: 'Token expirado ou inválido' });
+    }
+  };
+}
+
+function exigirPerfil(...perfisPermitidos) {
+  return (req, res, next) =&gt; {
+    if (!req.usuario || !perfisPermitidos.includes(req.usuario.role)) {
+      return res.status(403).json({ erro: 'Acesso negado para o perfil atual' });
+    }
+    return next();
+  };
+}</code></pre>
+
+      <table class="tabela-tecnica">
+        <thead>
+          <tr>
+            <th>Conceito</th>
+            <th>Pergunta que responde</th>
+            <th>Status HTTP típico em falha</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Autenticação</strong></td>
+            <td>Quem é você? (credenciais ou token válidos)</td>
+            <td><code>401 Unauthorized</code></td>
+          </tr>
+          <tr>
+            <td><strong>Autorização</strong></td>
+            <td>Você tem permissão para esta ação ou recurso?</td>
+            <td><code>403 Forbidden</code></td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="nota-conceitual">
+        <strong>Autorização vai além do perfil (RBAC)</strong>
+        Mesmo que um usuário esteja autenticado e tenha o perfil <code>aluno</code> ou <code>cliente</code>, ele não deve poder editar ou excluir o recurso de outro usuário (<code>id</code> pertencente a terceiros). Sempre valide também a posse ou vínculo do recurso no serviço/repositório.
+      </div>
+
+      <div class="atividade-pratica">
+        <h4>Atividade Prática — Aula 1</h4>
+        <p>
+          Explique a diferença entre os status <code>401</code> e <code>403</code>, descreva por que um token JWT não deve armazenar dados confidenciais em texto legível no payload e projete uma regra de autorização para impedir que um usuário comum altere o cadastro de outro usuário.
+        </p>
+      </div>
+    </article>
+
+    <!-- =========================================================
+         AULA 2
+         ========================================================= -->
+    <article id="aula-2" class="bloco-aula">
+      <header class="cabecalho-aula">
+        <span class="numero-aula">Aula 2</span>
+        <h2>Integração com APIs externas</h2>
+      </header>
+
+      <p>
+        Sistemas back-end frequentemente precisam consumir serviços externos — como consultas de CEP/endereços, gateways de pagamento, serviços de envio de e-mail/notificação, previsão do tempo ou sistemas legados. Nesse papel, sua aplicação atua como <strong>cliente HTTP</strong> de outra API.
+      </p>
+
+      <h3>Timeouts, tratamento de erros e resiliência</h3>
+      <p>
+        Ao chamar uma API externa, você não controla a disponibilidade nem a latência do serviço de terceiros. Se o servidor externo demorar demais ou ficar fora do ar, uma requisição sem limite de tempo pode prender conexões e degradar toda a sua aplicação.
+      </p>
+      <ul>
+        <li><strong>Timeout explícito:</strong> sempre configure tempo máximo de espera para a conexão e para a resposta (por exemplo, usando <code>AbortSignal.timeout(...)</code> no <code>fetch</code> nativo do Node.js ou opções equivalentes em bibliotecas HTTP).</li>
+        <li><strong>Tratamento de status externos e falhas de rede:</strong> diferencie respostas <code>4xx</code> (dados enviados incorretos ou credencial inválida), <code>429</code> (limite de requisições excedido / <em>rate limit</em>), <code>5xx</code> (instabilidade no serviço externo) e erros de rede/timeout.</li>
+        <li><strong>Proteção de chaves de API:</strong> chamadas a APIs externas com chaves privadas (<em>API keys</em> ou segredos) devem partir do back-end a partir de variáveis de ambiente, nunca ficando expostas no código front-end.</li>
+      </ul>
+
+      <pre><code>// Exemplo de consumo de API externa em Node.js com timeout e tratamento de erros
+async function consultarCep(cep) {
+  const cepLimpo = String(cep || '').replace(/\D/g, '');
+  if (cepLimpo.length !== 8) {
+    throw new Error('CEP deve conter exatamente 8 dígitos numéricos.');
+  }
+
+  const url = `https://viacep.com.br/ws/${cepLimpo}/json/`;
+
+  try {
+    const resposta = await fetch(url, {
+      signal: AbortSignal.timeout(5000),
+      headers: { Accept: 'application/json' }
+    });
+
+    if (!resposta.ok) {
+      throw new Error(`Falha no serviço externo (HTTP ${resposta.status})`);
+    }
+
+    const dados = await resposta.json();
+    if (dados.erro) {
+      return null;
+    }
+
+    return dados;
+  } catch (erro) {
+    if (erro.name === 'TimeoutError' || erro.name === 'AbortError') {
+      throw new Error('Tempo limite excedido ao consultar o serviço externo.');
+    }
+    throw erro;
+  }
+}</code></pre>
+
+      <div class="nota-conceitual">
+        <strong>Cuidado com retentativas (retries) cegas</strong>
+        Se você implementar novas tentativas em caso de falha temporária, aplique intervalo crescente (<em>backoff</em>), limite o número de tentativas e evite repetir sem critério operações não idempotentes (como cobranças) sem mecanismos de idempotência.
+      </div>
+
+      <div class="atividade-pratica">
+        <h4>Atividade Prática — Aula 2</h4>
+        <p>
+          Implemente uma função em seu back-end que consuma uma API pública ou simulada via HTTP com <em>timeout</em> configurado, trate respostas inválidas ou de erro e devolva uma resposta limpa e padronizada para o cliente da sua aplicação.
+        </p>
+      </div>
+    </article>
+
+    <!-- =========================================================
+         AULA 3
+         ========================================================= -->
+    <article id="aula-3" class="bloco-aula">
+      <header class="cabecalho-aula">
+        <span class="numero-aula">Aula 3</span>
+        <h2>Implementação de WebSockets para comunicação em tempo real</h2>
+      </header>
+
+      <p>
+        No modelo clássico de requisição/resposta HTTP, o cliente sempre precisa iniciar a conversa e perguntar se há novidades (ou recorrer a técnicas como <em>polling</em>, que geram requisições repetidas e latência maior). Quando a aplicação precisa enviar eventos imediatamente para clientes conectados — como chats, painéis ao vivo, notificações em tempo real ou jogos — o protocolo <strong>WebSocket</strong> é uma solução direta.
+      </p>
+
+      <h3>Como funciona o WebSocket e quando usá-lo</h3>
+      <p>
+        Uma conexão <strong>WebSocket</strong> (identificada por <code>ws://</code> ou <code>wss://</code> sobre TLS) começa com um <em>handshake</em> compatível com HTTP e, uma vez aceita pelo servidor, estabelece um <strong>canal bidirecional, persistente e de baixa sobrecarga</strong>. Tanto o cliente quanto o servidor podem enviar mensagens a qualquer instante enquanto a conexão estiver aberta.
+      </p>
+      <ul>
+        <li><strong>Comunicação bidirecional (full-duplex):</strong> servidor e cliente trocam mensagens de texto ou binárias sem repetir cabeçalhos HTTP completos a cada mensagem.</li>
+        <li><strong>Gerenciamento de conexões:</strong> o back-end mantém o conjunto de clientes conectados, trata eventos de conexão, mensagem e desconexão, e pode enviar mensagens para um cliente específico, para uma sala/canal ou em <em>broadcast</em>.</li>
+        <li><strong>Quando não usar WebSocket:</strong> para operações CRUD tradicionais, consultas pontuais ou recursos cacheáveis via HTTP/REST, o HTTP continua sendo mais simples e adequado.</li>
+      </ul>
+
+      <pre><code>// Exemplo conceitual de servidor WebSocket com a biblioteca 'ws' (Node.js)
+const { WebSocketServer } = require('ws');
+
+const wss = new WebSocketServer({ port: 8080 });
+
+wss.on('connection', (socket, req) =&gt; {
+  console.log('Novo cliente conectado:', req.socket.remoteAddress);
+
+  socket.send(JSON.stringify({
+    tipo: 'boas_vindas',
+    mensagem: 'Conectado ao canal em tempo real'
+  }));
+
+  socket.on('message', (rawData) =&gt; {
+    const texto = rawData.toString();
+
+    // Broadcast para todos os clientes com conexão aberta
+    wss.clients.forEach((cliente) =&gt; {
+      if (cliente.readyState === cliente.OPEN) {
+        cliente.send(JSON.stringify({
+          tipo: 'mensagem',
+          conteudo: texto,
+          enviadoEm: new Date().toISOString()
+        }));
+      }
+    });
+  });
+
+  socket.on('close', () =&gt; {
+    console.log('Cliente desconectado');
+  });
+});
+
+console.log('Servidor WebSocket rodando em ws://localhost:8080');</code></pre>
+
+      <div class="nota-conceitual">
+        <strong>Segurança e escalabilidade em tempo real</strong>
+        Em produção, utilize <code>wss://</code> (WebSocket seguro sobre TLS), valide e autentique conexões quando necessário, trate mensagens malformadas com <code>try / catch</code> para não derrubar o servidor e lembre-se de que conexões abertas mantêm estado na instância do servidor.
+      </div>
+
+      <div class="atividade-pratica">
+        <h4>Atividade Prática — Aula 3</h4>
+        <p>
+          Compare HTTP/REST tradicional e WebSockets em dois cenários distintos (por exemplo, cadastro de usuário vs. sala de chat ou monitoramento ao vivo), explicando vantagens, limitações e cuidados ao lidar com mensagens inválidas e desconexões de clientes.
+        </p>
+      </div>
+    </article>
+
+    <div class="navegacao-topo-aula">
+      <a href="index.html" class="link-voltar">&larr; Voltar ao sumário do 1º Bimestre</a>
+      <a href="#aula-1" class="link-voltar">Topo da Semana 7 &uarr;</a>
+    </div>
+
+  </main>
+
+  <footer class="rodape-principal">
+    <div class="container">
+      <p>Programação Back-End — 1º Bimestre (Semana 7) • Rafael Vainisckas Lapreza</p>
+    </div>
+  </footer>
+
+</body>
+</html>
